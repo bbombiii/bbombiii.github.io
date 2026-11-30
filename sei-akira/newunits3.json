@@ -1,0 +1,47 @@
+[
+  {
+    "id": "time2",
+    "title": "Números y horas: decir cuándo",
+    "desc": "Números del 1 al 10, 〜じ y los días alrededor de hoy.",
+    "notes": [
+      "いち ichi 1 · に ni 2 · さん san 3 · よん yon 4 · ご go 5 · ろく roku 6 · なな nana 7 · はち hachi 8 · きゅう kyuu 9 · じゅう juu 10. (4 también se dice し shi y 7 también しち shichi.)",
+      "Para decir la hora añade じ: いちじ ichiji = la una · しちじ shichiji = las siete. Ya viste しちじにおきます: con una hora concreta usas に.",
+      "きのう kinou = ayer · きょう kyou = hoy · あした ashita = mañana · あさって asatte = pasado mañana. Estas palabras van sin に.",
+      "まいにち mainichi = cada día: まいにちべんきょうします mainichi benkyou shimasu = estudio cada día."
+    ],
+    "qs": [
+      {"id": "time2-0", "q": "¿Qué número es さん (san)?", "opts": ["3", "5", "8", "10"], "a": 0, "why": "さん = 3."},
+      {"id": "time2-1", "q": "¿Qué número es じゅう (juu)?", "opts": ["10", "2", "7", "4"], "a": 0, "why": "じゅう = 10."},
+      {"id": "time2-2", "q": "Las siete: ＿＿じ。", "opts": ["しち", "いち", "ご", "はち"], "a": 0, "why": "しちじ shichiji = las siete, como en しちじにおきます."},
+      {"id": "time2-3", "q": "¿Qué significa きのう (kinou)?", "opts": ["ayer", "hoy", "mañana", "cada día"], "a": 0, "why": "きのう = ayer."},
+      {"id": "time2-4", "q": "«Pasado mañana»:", "opts": ["あさって", "あした", "きのう", "まいにち"], "a": 0, "why": "あさって asatte = pasado mañana; あした es solo mañana."},
+      {"id": "time2-5", "q": "Estudio cada día: ＿＿べんきょうします。", "opts": ["まいにち", "きのう", "いま", "あした"], "a": 0, "why": "まいにち mainichi = cada día."},
+      {"id": "time2-6", "q": "¿Qué número es なな (nana)?", "opts": ["7", "3", "9", "5"], "a": 0, "why": "なな = 7 (también se dice しち)."},
+      {"id": "time2-7", "q": "Me levanto a la una: ＿＿におきます。", "opts": ["いちじ", "いち", "きょう", "まいにち"], "a": 0, "why": "いちじ = la una; la hora concreta lleva に."},
+      {"id": "time2-8", "q": "Elige «Ayer estudié».", "opts": ["きのうべんきょうしました", "きのうべんきょうします", "あしたべんきょうします", "まいにちべんきょうしています"], "a": 0, "why": "きのう = ayer y しました es pasado: kinou benkyou shimashita."}
+    ]
+  },
+  {
+    "id": "kanji1",
+    "title": "Kanji I: primeros ideogramas",
+    "desc": "Números y palabras que ya conoces, escritos en kanji.",
+    "notes": [
+      "Un kanji es un ideograma con significado propio. Números: 一 1 · 二 2 · 三 3 · 四 4 · 五 5. Fíjate: uno, dos y tres trazos horizontales.",
+      "六 6 · 七 7 · 八 8 · 九 9 · 十 10. 十 dibuja una cruz.",
+      "日 = sol, día: 今日 (きょう, hoy) lleva 日. 人 = persona: 日本人 (にほんじん) = persona japonesa.",
+      "山 = montaña (やま) · 川 = río (かわ). Nacen como dibujos de lo que nombran: picos y corrientes de agua.",
+      "本 = libro (ほん). También está en 日本 (にほん, Japón): literalmente «origen del sol». 口 = boca (くち)."
+    ],
+    "qs": [
+      {"id": "kanji1-0", "q": "¿Qué número es 三?", "opts": ["3", "2", "5", "10"], "a": 0, "why": "三 son tres trazos: el número 3."},
+      {"id": "kanji1-1", "q": "¿Qué número es 十?", "opts": ["10", "7", "1", "4"], "a": 0, "why": "十, la cruz, es 10."},
+      {"id": "kanji1-2", "q": "¿Qué significa 山 (やま)?", "opts": ["montaña", "río", "persona", "libro"], "a": 0, "why": "山 dibuja picos: montaña."},
+      {"id": "kanji1-3", "q": "¿Qué significa 川 (かわ)?", "opts": ["río", "montaña", "día", "boca"], "a": 0, "why": "川 son corrientes de agua: río."},
+      {"id": "kanji1-4", "q": "日本人 (にほんじん) significa:", "opts": ["persona japonesa", "libro japonés", "montaña de Japón", "sol de Japón"], "a": 0, "why": "日本 = Japón y 人 = persona: nihonjin."},
+      {"id": "kanji1-5", "q": "¿Qué kanji es «libro» (ほん)?", "opts": ["本", "日", "口", "十"], "a": 0, "why": "本 = libro; también la raíz de 日本."},
+      {"id": "kanji1-6", "q": "¿Qué número es 七?", "opts": ["7", "9", "2", "6"], "a": 0, "why": "七 = 7."},
+      {"id": "kanji1-7", "q": "¿Qué aporta 日 a 今日 (きょう, hoy)?", "opts": ["la idea de día (también es el sol)", "la idea de boca", "el número diez", "la idea de río"], "a": 0, "why": "日 significa sol y día; 今日 es «este día»."},
+      {"id": "kanji1-8", "q": "日本 se lee:", "opts": ["にほん", "やま", "かわ", "ほん"], "a": 0, "why": "日 + 本 = にほん, Japón: «origen del sol»."}
+    ]
+  }
+]

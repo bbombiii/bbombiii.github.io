@@ -74,8 +74,8 @@
     { id: 'demo-n1', title: 'Nota de ejemplo', body: 'Contenido ficticio para la demo SEI de Akira.', tags: 'demo', updated_at: isoDaysAgo(1, 11) }
   ];
   DB.topics = [
-    { id: 'demo-m1', module: 'SOR', title: 'Tema de ejemplo 1', url: null, done: false, ord: 1 },
-    { id: 'demo-m2', module: 'SOR', title: 'Tema de ejemplo 2', url: null, done: true, ord: 2 }
+    { id: 'demo-m1', module: 'Asignatura 1', title: 'Tema de ejemplo 1', url: null, done: false, ord: 1 },
+    { id: 'demo-m2', module: 'Asignatura 1', title: 'Tema de ejemplo 2', url: null, done: true, ord: 2 }
   ];
   DB.lessons = [
     { id: 'demo-l-en-1', lang: 'en', day: 1, title: 'Sesión de demostración 1', body: 'Contenido ficticio de la lección para la prueba.', quiz: [{ q: 'Pregunta de ejemplo 1', opts: ['Respuesta correcta', 'Otra opción'], a: 0 }, { q: 'Pregunta de ejemplo 2', opts: ['Otra opción', 'Respuesta correcta'], a: 1 }], video_url: null },
@@ -99,7 +99,7 @@
   // Bancos de preguntas ficticios
   var qidCounter = 0;
   DB.test_questions = [];
-  ['SOR RA1|SOR|60', 'SOR RA2|SOR|40', 'Servicios RA1|Servicios|50'].forEach(function (spec) {
+  ['Asignatura 1 U01|Asignatura 1|60', 'Asignatura 2 U01|Asignatura 2|40'].forEach(function (spec) {
     var parts = spec.split('|'), bank = parts[0], subject = parts[1], n = parseInt(parts[2], 10);
     for (var i = 1; i <= n; i++) {
       qidCounter++;
@@ -116,13 +116,13 @@
   });
 
   DB.test_attempts = [
-    { id: 1, bank: 'SOR RA1', total: 100, score: 72, kind: 'full', created_at: isoDaysAgo(1, 19) },
-    { id: 2, bank: 'SOR RA1', total: 25, score: 20, kind: 'custom', created_at: isoDaysAgo(2, 19) },
-    { id: 3, bank: 'Servicios RA1', total: 100, score: 65, kind: 'full', created_at: isoDaysAgo(3, 12) }
+    { id: 1, bank: 'Asignatura 1 U01', total: 100, score: 72, kind: 'full', created_at: isoDaysAgo(1, 19) },
+    { id: 2, bank: 'Asignatura 1 U01', total: 25, score: 20, kind: 'custom', created_at: isoDaysAgo(2, 19) },
+    { id: 3, bank: 'Asignatura 2 U01', total: 100, score: 65, kind: 'full', created_at: isoDaysAgo(3, 12) }
   ];
   DB.test_answers = [];
   DB.test_summaries = [
-    { id: 1, attempt_id: 1, bank: 'SOR RA1', estado: 'lista', body: '<p>Resumen de demostración: este texto es ficticio y sirve para ver cómo se muestra un resumen listo en la prueba.</p>', created_at: isoDaysAgo(1, 20) }
+    { id: 1, attempt_id: 1, bank: 'Asignatura 1 U01', estado: 'lista', body: '<p>Resumen de demostración: este texto es ficticio y sirve para ver cómo se muestra un resumen listo en la prueba.</p>', created_at: isoDaysAgo(1, 20) }
   ];
 
   // Estado por pregunta: mezcla de dominadas y falladas (para racha, repaso y errores)
@@ -130,11 +130,11 @@
   var failsDemo = [4, 3, 3, 2, 2, 2, 1, 1];
   for (var q = 1; q <= 45; q++) {
     if (q <= 30) {
-      DB.test_question_state.push({ question_id: q, bank: 'SOR RA1', ok: 3, fail: 0, last_correct: true, streak: 2, due: dayStrAhead(5), updated_at: isoDaysAgo(1, 19) });
+      DB.test_question_state.push({ question_id: q, bank: 'Asignatura 1 U01', ok: 3, fail: 0, last_correct: true, streak: 2, due: dayStrAhead(5), updated_at: isoDaysAgo(1, 19) });
     } else if (q <= 38) {
-      DB.test_question_state.push({ question_id: q, bank: 'SOR RA1', ok: 1, fail: failsDemo[q - 31], last_correct: false, streak: 0, due: dayStrAhead(0), updated_at: isoDaysAgo(1, 19) });
+      DB.test_question_state.push({ question_id: q, bank: 'Asignatura 1 U01', ok: 1, fail: failsDemo[q - 31], last_correct: false, streak: 0, due: dayStrAhead(0), updated_at: isoDaysAgo(1, 19) });
     } else {
-      DB.test_question_state.push({ question_id: q, bank: 'SOR RA1', ok: 2, fail: 0, last_correct: true, streak: 1, due: dayStrAhead(1), updated_at: isoDaysAgo(2, 19) });
+      DB.test_question_state.push({ question_id: q, bank: 'Asignatura 1 U01', ok: 2, fail: 0, last_correct: true, streak: 1, due: dayStrAhead(1), updated_at: isoDaysAgo(2, 19) });
     }
   }
 
@@ -226,6 +226,18 @@
     }
     // Escrituras: se aceptan SOLO en memoria ficticia; jamás salen de este navegador.
     var tableRows = DB[table] || (DB[table] = []);
+    var onConflict = u.searchParams.get('on_conflict');
+    if (method === 'POST' && onConflict) {
+      return Promise.resolve(init && typeof init.body === 'string' ? init.body : '{}').then(function (txt) {
+        var body; try { body = JSON.parse(txt); } catch (e) { body = {}; }
+        (Array.isArray(body) ? body : [body]).forEach(function (row) {
+          var cols = onConflict.split(',');
+          var ex = tableRows.filter(function (r) { return cols.every(function (c) { return String(r[c]) === String(row[c]); }); })[0];
+          if (ex) Object.assign(ex, row); else tableRows.push(Object.assign({ id: 'demo-' + (++idSeq), created_at: new Date().toISOString() }, row));
+        });
+        return jsonResp([], 201);
+      });
+    }
     if (method === 'POST') {
       return (init && init.body ? Promise.resolve(typeof init.body === 'string' ? init.body : new Response(init.body).text()) : Promise.resolve('[]')).then(function (txt) {
         var body;
@@ -306,6 +318,7 @@
     }
     if (path.indexOf('/rest/v1/') === 0) {
       var table = path.slice('/rest/v1/'.length).split('/')[0];
+      (window.__demoTables = window.__demoTables || {})[table] = (DB[table] ? 'seed' : 'vacia');
       return handleRest(table, u, method, input, init);
     }
     if (path.indexOf('/storage/v1/') === 0) {
@@ -315,46 +328,16 @@
   };
 })();
 
-/* ---------- 6) PWA de prueba: service worker acotado a esta carpeta + boton Actualizar ---------- */
+
+/* ---------- 6) rótulo de demo ---------- */
 (function () {
   'use strict';
-  if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
-    var pill = document.createElement('button');
-    pill.type = 'button';
-    pill.textContent = '↻ Actualizar';
-    pill.setAttribute('aria-label', 'Buscar actualizaciones de la prueba');
-    pill.className = 'pz-update-pill';
-    pill.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border-radius:999px;border:1px solid rgba(150,180,255,.28);background:rgba(20,24,34,.92);color:#cdd6f4;font:600 12px/1 Inter,system-ui,sans-serif';
-    function mountPill() {
-      var f = document.querySelector('.ag-privacy');
-      if (f && pill.parentNode !== f) f.appendChild(pill);
-    }
-    new MutationObserver(mountPill).observe(document.body, { childList: true, subtree: true });
-    function armApply() {
-      pill.disabled = false;
-      pill.textContent = 'Nueva versión: toca para aplicar';
-      pill.onclick = function () { if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); };
-    }
-    pill.onclick = function () {
-      pill.disabled = true;
-      reg.update().then(function () {
-        if (reg.waiting) { armApply(); return; }
-        pill.textContent = 'Ya está al día ✓';
-        setTimeout(function () { pill.textContent = '↻ Actualizar'; pill.disabled = false; }, 2500);
-      }).catch(function () {
-        pill.textContent = 'Sin conexión';
-        setTimeout(function () { pill.textContent = '↻ Actualizar'; pill.disabled = false; }, 2500);
-      });
-    };
-    reg.addEventListener('updatefound', function () {
-      var nw = reg.installing;
-      if (nw) nw.addEventListener('statechange', function () {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) armApply();
-      });
-    });
-    if (reg.waiting) armApply();
-    mountPill();
-    navigator.serviceWorker.addEventListener('controllerchange', function () { location.reload(); });
-  }).catch(function () {});
+  if (!location.pathname.startsWith('/sei-akira')) return;
+  function add() {
+    var b = document.createElement('div');
+    b.textContent = 'DEMO APARTE · DATOS FICTICIOS · SIN CONEXIÓN A NINGUNA BASE DE DATOS';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99998;text-align:center;font:700 9px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 0;background:rgba(10,12,20,.85);color:#9aa4bd;pointer-events:none';
+    document.body.appendChild(b);
+  }
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
