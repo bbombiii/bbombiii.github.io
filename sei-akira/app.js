@@ -805,7 +805,7 @@ function vHoy() {
       <span class="wm wm-amber wm-mini">${ic('calendar',36)}</span>
       <div class="tile-main">
         <div class="grow"><div class="big">${ex.dias} <small>días</small></div>
-        <div class="lab">Exámenes Ilerna${porDia ? ` · ~${porDia} preg./día` : ''}</div></div>
+        <div class="lab">Exámenes${porDia ? ` · ~${porDia} preg./día` : ''}</div></div>
       </div>
       <div class="bar"><i class="warn" style="width:${Math.max(4,Math.min(100,100-ex.dias/2))}%"></i></div>
     </div>
@@ -852,7 +852,7 @@ function vHoy() {
       <div class="foot">${new Date(n.updated_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${n.tags?` · <span class="tag">${esc(n.tags)}</span>`:''}</div></div>`).join('')
     : `<div class="empty">${ic('note',26)}<div>Sin apuntes todavía. Empieza uno desde Apuntes.</div></div>`}
   </div>
-  <div class="ag-privacy rise" style="animation-delay:.34s"><div style="font-weight:700;letter-spacing:.06em;color:#b9bfcc;margin-bottom:4px">PRUEBA A · 集中 SHŪCHŪ (NOMBRE PROPUESTO) · DATOS FICTICIOS · NO AFECTA A TU SALA</div><a href="/privacy.html">Privacidad</a></div>`;
+  <div class="ag-privacy rise" style="animation-delay:.34s"><div style="font-weight:700;letter-spacing:.06em;color:#b9bfcc;margin-bottom:4px">SEI DE AKIRA · DEMO APARTE · DATOS FICTICIOS · NO ESTÁ CONECTADA A NINGUNA SALA REAL</div><a href="privacy.html">Privacidad</a></div>`;
 }
 
 function vTareas() {
@@ -900,7 +900,7 @@ function vApunte(n) {
 function vEstudios() {
   const mods = [...new Set(cache.topics.map(t=>t.module))];
   const ex = examInfo();
-  return `${header('Estudios','SMR en Ilerna. Marca lo que vayas dominando.')}
+  return `${header('Estudios','Marca lo que vayas dominando.')}
   <div class="card rise" style="animation-delay:.05s">
     <div class="row"><span class="link-ic">${ic('cap',20)}</span>
     <div class="grow"><b>Exámenes finales</b><div class="mut small">Jueves 21 enero 2027 · sede Madrid</div></div>
@@ -1040,7 +1040,7 @@ function vTests() {
   const dueTests = cache.testStates.filter(isDue);
   const errTests = cache.testStates.filter(x => x.fail > 0).sort((a,b) => (b.fail-a.fail) || String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
   const savedRun = loadSavedRun();
-  return `${header('Tests','Bancos SMR de tus PDF: un test de 100 por tema')}
+  return `${header('Tests','Un test de 100 preguntas por tema')}
   ${savedRun ? `<div class="card rise" style="animation-delay:.03s"><div class="lesson-row">
     <span class="lang-badge ja">▶</span>
     <div class="grow"><b>Test a medias: ${esc(savedRun.bank.bank)}</b>

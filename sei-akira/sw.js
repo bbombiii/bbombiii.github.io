@@ -1,10 +1,10 @@
 /* SW de PRUEBA A: cachea solo la carcasa estatica de ESTA carpeta (/sei-akira/).
    Nunca intercepta Supabase (la demo lo sirve desde memoria) ni rutas fuera de su alcance. */
-const CACHE = 'sei-akira-v4';
+const CACHE = 'sei-akira-v5';
 const DIR = location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1);
 const SHELL = [
   './', 'index.html',
-  'app.css?v=k1', 'app.js?v=k1', 'config.js?v=k1', 'demo.js?v=k1', 'kana-strokes.js?v=k1',
+  'app.css?v=k2', 'app.js?v=k2', 'config.js?v=k2', 'demo.js?v=k2', 'kana-strokes.js?v=k2',
   'fondo-barcos.jpg', 'fondo-barcos-wide.jpg',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
