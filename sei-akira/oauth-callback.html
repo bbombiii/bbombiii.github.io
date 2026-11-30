@@ -37,7 +37,7 @@ if (p.get('error')) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
     msg.textContent = 'Inicia sesión primero';
-    sub.innerHTML = 'Entra en <a href="/">la Sala</a> con tu contraseña y repite la conexión desde Agenda.';
+    sub.innerHTML = 'Entra en <a href="./">la demo</a> con tu contraseña y repite la conexión desde Agenda.';
   } else {
     const { data, error } = await sb.rpc('calendar_oauth_callback', { code: p.get('code') });
     if (error) { msg.textContent = 'Error al conectar'; sub.textContent = error.message; }
