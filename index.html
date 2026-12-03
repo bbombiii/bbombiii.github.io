@@ -36,7 +36,7 @@ try{localStorage.setItem('sei_tema_auto','0')}catch(e){}
 if (window.navigator.standalone === true) document.documentElement.classList.add('ios-standalone');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
-<div id="app"><div id="pre-splash"><b>念</b><i></i><span id="pre-msg">Abriendo tu sala…</span><em id="pre-t"></em></div></div>
+<div id="app"><div id="pre-splash"><b>念</b><span id="pre-msg">Abriendo tu sala…</span><em id="pre-t"></em></div></div>
 <script>(function(){var t0=Date.now(),m="Descargando la app…";window.seiStage=function(s){m=s;};var iv=setInterval(function(){var p=document.getElementById("pre-msg"),e=document.getElementById("pre-t");if(!p){clearInterval(iv);return;}p.textContent=m;e.textContent=Math.round((Date.now()-t0)/1000)+" s";},500);})();</script>
 <div id="offline-bar" role="status">Sin conexión · estás viendo tus últimos datos guardados</div>
 <button id="sb-search" type="button" aria-label="Buscar en 念"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Buscar en 念...<span class="kbd">⌘K</span></button>
@@ -68,6 +68,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="config.js?v=31"></script>
 <script async src="kana-strokes.js?v=120"></script>
-<script type="module" src="app.js?v=1492" onerror="document.title='念';setTimeout(function(){var d=document.createElement('div');d.id='sei-rescue';d.innerHTML='<div>No se pudo cargar la app.</div><button onclick=location.reload()>Recargar</button><button class=s onclick=seiClean()>Limpiar y recargar</button>';document.body.appendChild(d)},500)"></script>
+<script type="module" src="app.js?v=1493" onerror="document.title='念';setTimeout(function(){var d=document.createElement('div');d.id='sei-rescue';d.innerHTML='<div>No se pudo cargar la app.</div><button onclick=location.reload()>Recargar</button><button class=s onclick=seiClean()>Limpiar y recargar</button>';document.body.appendChild(d)},500)"></script>
 </body>
 </html>

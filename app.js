@@ -3969,7 +3969,7 @@ async function boot() {
   }
   h(`<main class="splash-main"><div class="splash" id="sei-splash">
     <div class="splash-kanji">念</div>
-    <div class="splash-sei">念</div>
+    <div class="splash-sei"></div>
     <div class="splash-bar"><i id="splash-fill"></i></div>
     <div class="splash-msg" id="splash-msg">Abriendo tu sala\u2026</div>
   </div></main>`);
