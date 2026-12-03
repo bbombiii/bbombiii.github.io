@@ -259,7 +259,7 @@ function vDinero() {
         <button class="btn primary block" style="margin-top:8px" id="din-nc-save">Crear cuenta</button>` : `<button class="btn primary block" id="din-add">Añadir cuenta</button>`}
       </div>`;
 
-  const avisoTablas = (!dineroTablaOk || !pushTablaOk) ? `<div class="notice rise" style="animation-delay:.06s">Falta un paso de configuración en Supabase (las tablas de cuentas y pagos). En cuanto se creen, los pagos con Apple Pay y los saldos funcionan solos; el resto de SEI no se ve afectado.</div>` : '';
+  const avisoTablas = (!dineroTablaOk || !pushTablaOk) ? `<div class="notice rise" style="animation-delay:.06s">Falta un paso de configuración en Supabase (las tablas de cuentas y pagos). En cuanto se creen, los pagos con Apple Pay y los saldos funcionan solos; el resto de 念 no se ve afectado.</div>` : '';
 
   const pagosHTML = pagos.length ? `<div class="sec rise" style="animation-delay:.15s"><h2>Pagos registrados</h2></div>
     ${pagos.slice(0, 15).map(p => `<div class="card task rise">

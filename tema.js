@@ -1,4 +1,4 @@
-/* SEI: tema por franja del dia (sol de Madrid, calculado en local, sin red).
+/* 念: tema por franja del dia (sol de Madrid, calculado en local, sin red).
    amanecer: salida-30min a salida+60 | manana: hasta 12:30 | tarde: hasta puesta-45 | atardecer: puesta-45 a puesta+45 | noche: desde puesta+45 hasta las 4:00 | medianoche (previo al amanecer): 4:00 a salida-30. (4.4.4, el usuario 1-dic 18:13)
    Respaldo: localStorage sei_tema_auto='0' fija "noche" (el fondo anterior). ?tema=nombre fuerza un tema (solo esa carga). */
 (function(){

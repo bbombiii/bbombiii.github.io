@@ -55,7 +55,7 @@ async function loadDeporte() {
   checkNotifsPasos();
 }
 
-/* Avisos de pasos (SEI 3.2, peticion del usuario): al pasar los 10.000, empujoncito si falta
+/* Avisos de pasos (念 3.2, peticion del usuario): al pasar los 10.000, empujoncito si falta
    poco por la tarde, y racha en peligro por la noche. Una vez al dia cada uno. */
 async function checkNotifsPasos() {
   try {
@@ -63,18 +63,18 @@ async function checkNotifsPasos() {
     const hora = new Date().getHours();
     const pasos = hoySalud && hoySalud.pasos != null ? Number(hoySalud.pasos) : null;
     if (pasos != null && pasos > 10000) {
-      await ctx.notify('pasos-10k', 'SEI 🔥', `¡Muy bien! Has pasado los 10.000 pasos de hoy (${fmtInt(pasos)}). Racha +1.`);
+      await ctx.notify('pasos-10k', '念 🔥', `¡Muy bien! Has pasado los 10.000 pasos de hoy (${fmtInt(pasos)}). Racha +1.`);
       return;
     }
     if (pasos != null && pasos >= 8500 && hora >= 17) {
-      await ctx.notify('pasos-cerca', 'SEI · Deporte', `${10000 - pasos === 1 ? 'Te falta 1 paso' : 'Te faltan ' + fmtInt(10000 - pasos) + ' pasos'} para los 10.000 de hoy. ¡Un paseíto y lo tienes!`);
+      await ctx.notify('pasos-cerca', '念 · Deporte', `${10000 - pasos === 1 ? 'Te falta 1 paso' : 'Te faltan ' + fmtInt(10000 - pasos) + ' pasos'} para los 10.000 de hoy. ¡Un paseíto y lo tienes!`);
       return;
     }
     if (hora >= 20) {
       let rachaAyer = 0, d = addDays(todayKey(), -1);
       while (true) { const s = semanaSalud[d]; if (s && s.pasos > 10000) { rachaAyer++; d = addDays(d, -1); } else break; }
       if (rachaAyer >= 2 && (pasos == null || pasos < 10000)) {
-        await ctx.notify('racha-peligro', 'SEI · Deporte', `Tu racha de ${rachaAyer} día${rachaAyer === 1 ? '' : 's'} está en peligro${pasos != null ? `: ${10000 - pasos === 1 ? 'te falta 1 paso' : 'te faltan ' + fmtInt(10000 - pasos) + ' pasos'} para los 10.000` : ''}.`);
+        await ctx.notify('racha-peligro', '念 · Deporte', `Tu racha de ${rachaAyer} día${rachaAyer === 1 ? '' : 's'} está en peligro${pasos != null ? `: ${10000 - pasos === 1 ? 'te falta 1 paso' : 'te faltan ' + fmtInt(10000 - pasos) + ' pasos'} para los 10.000` : ''}.`);
       }
     }
   } catch(_) {}
@@ -276,7 +276,7 @@ function bindDeporte() {
     ctx.app.querySelectorAll('.rise').forEach(e => { e.style.animation = 'none'; });
   };
 
-  /* Al pulsar «Actualizar datos» el enlace abre el atajo del iPhone; mientras, SEI espera el
+  /* Al pulsar «Actualizar datos» el enlace abre el atajo del iPhone; mientras, 念 espera el
      envio directo del atajo a Supabase (tabla salud_push) y refresca solo al llegar
      (peticion del usuario, 27-nov-2026: actualizar sin abrir la web en el navegador). */
   const startSaludWait = () => {
@@ -367,7 +367,7 @@ export async function openDeporte(c) {
   ctx = c;
   ctx.app.innerHTML = ctx.shell(`<div class="mut center" style="padding:60px 0">Cargando deporte...</div>`);
   ctx.bindNav();
-  /* Si el atajo envio datos directos a Supabase con SEI ya abierta, se recogen aqui. */
+  /* Si el atajo envio datos directos a Supabase con 念 ya abierta, se recogen aqui. */
   if (ctx.saludPush) { try { await ctx.saludPush(); } catch(e) {} }
   await loadDeporte();
   ctx.app.innerHTML = ctx.shell((ctx.topHtml || '') + vDeporte());

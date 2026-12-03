@@ -53,7 +53,7 @@ async function loadMusic() {
   checkRecord();
 }
 
-/* Aviso de nuevo record (SEI 3.2): si la ultima medida de una metrica supera el maximo
+/* Aviso de nuevo record (念 3.2): si la ultima medida de una metrica supera el maximo
    guardado en este dispositivo, notifica una vez. La primera carga solo guarda la base. */
 async function checkRecord() {
   try {
@@ -75,7 +75,7 @@ async function checkRecord() {
       }
     }
     try { localStorage.setItem('sala_music_max', JSON.stringify(nuevos)); } catch(_) {}
-    if (best) await ctx.notify('music-record', 'SEI · Música', best.text);
+    if (best) await ctx.notify('music-record', '念 · Música', best.text);
   } catch(_) {}
 }
 

@@ -304,7 +304,7 @@ async function prefetchOffline(btn) {
 
 /* ---------- Diario en audio (podcast privado de Instinct, 22-nov-2026) ----------
    Feed RSS privado: se lee de Supabase (sala_settings.diario_feed_url) tras el login. Reproductor simple dentro
-   de SEI + opción de abrir en Apple Podcasts. Los audios se precargan con el
+   de 念 + opción de abrir en Apple Podcasts. Los audios se precargan con el
    botón de descarga offline (caché sala-audio-v1). En el repo solo va el URL del
    feed, nunca audios. No forma parte de la plantilla pública (es personal). */
 let diarioItems = null, diarioIdx = 0;
@@ -704,7 +704,7 @@ async function optAddToCalendar(btn) {
 }
 
 /* Deshacer (petición del usuario, 26-nov-2026): cancela en Google Calendar los
-   bloques que creó Aceptar; al cancelarse allí desaparecen también de SEI. */
+   bloques que creó Aceptar; al cancelarse allí desaparecen también de 念. */
 async function optUndo(btn) {
   const p = cal.plan;
   if (!p || !p.creados || !p.creados.length) return;
@@ -741,7 +741,7 @@ function vAgenda() {
      <button class="btn block" id="ag-retry" style="margin-top:12px">Reintentar</button></div>`;
   if (cal.connected === false) return header('Agenda', 'Tu Google Calendar') +
     `<div class="card rise"><h3>Conecta tu calendario</h3>
-     <div class="sub">Ve y gestiona los eventos de tus calendarios de Google sin salir de SEI. Solo tú ves esto.</div>
+     <div class="sub">Ve y gestiona los eventos de tus calendarios de Google sin salir de 念. Solo tú ves esto.</div>
      <button class="btn primary block" id="ag-connect" style="margin-top:14px">Conectar Google Calendar</button></div>`;
 
   const m = calStart(cal.weekOff);
@@ -766,7 +766,7 @@ function vAgenda() {
   if (cal.plan) out += vOptPlan();
   out += `<div class="chips ag-chips rise">${chips}</div>`;
   const hkeys = hiddenSet();
-  if (cache.hidden.length) out += `<button class="btn ghost block rise" id="ag-hidden-toggle" style="margin-bottom:8px">${cal.showHidden ? 'Volver a ocultarlos' : `Ver eventos ocultos en SEI (${cache.hidden.length})`}</button>`;
+  if (cache.hidden.length) out += `<button class="btn ghost block rise" id="ag-hidden-toggle" style="margin-bottom:8px">${cal.showHidden ? 'Volver a ocultarlos' : `Ver eventos ocultos en 念 (${cache.hidden.length})`}</button>`;
   const todayK = calDayKey(new Date());
   for (const d of days) {
     const k = calDayKey(d);
@@ -810,10 +810,10 @@ function vAgendaDetail() {
       <button class="btn ghost" id="ag-toimp" title="Cuenta atrás en Tareas importantes">${ic('target',15,2)} A importante</button>
       ${hiddenSet().has(ev._cal.id + '|' + ev.id)
         ? `<button class="btn" id="ag-unhide">Mostrar de nuevo</button>`
-        : `<button class="btn ghost" id="ag-hide">Ocultar en SEI</button>`}
+        : `<button class="btn ghost" id="ag-hide">Ocultar en 念</button>`}
       <button class="btn ghost" id="ag-close">Cerrar</button>
     </div>
-    <div class="mut small" style="margin-top:8px">Ocultar solo afecta a SEI; tu Google Calendar no cambia.</div></div></div>`;
+    <div class="mut small" style="margin-top:8px">Ocultar solo afecta a 念; tu Google Calendar no cambia.</div></div></div>`;
 }
 
 /* Menú "Tareas importantes" (4.3): lista con cuenta atrás, añadir y quitar. */
@@ -933,7 +933,7 @@ function bindAgenda() {
   if (optUndoBtn) optUndoBtn.onclick = () => optUndo(optUndoBtn);
   const disc = document.getElementById('ag-disc');
   if (disc) disc.onclick = async () => {
-    if (!confirm('¿Desconectar Google Calendar? Se borrará el token guardado y SEI dejará de acceder a tu calendario. Tus eventos no se tocan.')) return;
+    if (!confirm('¿Desconectar Google Calendar? Se borrará el token guardado y 念 dejará de acceder a tu calendario. Tus eventos no se tocan.')) return;
     const r = await calApi('disconnect');
     if (r && r.error) { alert('Error: ' + r.error); return; }
     cal.connected = false; cal.calendars = []; cal.sel = null; cal.events = []; cal.weekOff = 0;
@@ -1449,7 +1449,7 @@ const barsSVG = (vals, colors, w=80, h=38) => {
 
 /* Widget del día: arco de 00:00 a 24:00 con el sol moviéndose según la hora real
    (luna al atardecer) y los eventos del día como segmentos de color sobre el arco
-   (petición del usuario, 1-dic-2026; referencia visual de la app de Michael, diseño propio de SEI). */
+   (petición del usuario, 1-dic-2026; referencia visual de la app de Michael, diseño propio de 念). */
 /* Widget del día compacto (4.2.1, decisión final de el usuario 16:05 tras probar el arco):
    SIN óvalo. Fecha centrada y grande; debajo "ahora: TAREA · queda X" con el color de
    su calendario (vacío si no hay nada en curso, se actualiza solo cada minuto);
@@ -1691,7 +1691,7 @@ function vHoy() {
   </div>` : ''}
   </div>`;
 }
-/* 4.4.3 (1-dic, el usuario 18:01): el pie "SEI versión / Privacidad" sale de Inicio y de la
+/* 4.4.3 (1-dic, el usuario 18:01): el pie "念 versión / Privacidad" sale de Inicio y de la
    Agenda (no le aporta información); la versión y el enlace de Privacidad viven en
    Configuración > Info. */
 
@@ -1850,7 +1850,7 @@ function audPlay(id) {
   const e = AUD.eps.find(x => x.id === id); if (!e) return;
   if (AUD.cur === id) { if (AUD.a.paused) AUD.a.play().catch(() => {}); else AUD.a.pause(); return; }
   AUD.cur = id; AUD.a.src = e.mp3_url; AUD.a.playbackRate = AUD.rate; AUD.a.play().catch(() => {});
-  try { if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.titulo || 'Estudio', artist: e.asignatura || 'SEI' }); } catch (x) {}
+  try { if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.titulo || 'Estudio', artist: e.asignatura || '念' }); } catch (x) {}
   if (tab === 'estudios') render();
 }
 
@@ -2505,7 +2505,7 @@ async function renderResult(score, total, att, secFail, queued) {
     <div class="mut small mt">${saved ? (secFail ? 'Guardado en tu historial, pero no se pudo guardar el detalle por pregunta. El progreso puede tardar en actualizarse.' : 'Guardado en tu historial') : (queued ? 'Sin conexión: el resultado se subirá a tu historial al volver la red (sin el detalle por pregunta)' : 'No se pudo guardar en el historial')}</div>
   </div>
   ${att && !trun.bank.simulacro ? `<div class="sec rise" style="animation-delay:.06s"><h2>Resumen del tema</h2></div>
-  <div class="card rise" id="resumen-box" style="animation-delay:.07s"><div class="mut small">La solicitud queda guardada como pendiente. La generación de resúmenes todavía no está activada en SEI; instalar esta versión no genera resúmenes ni envía avisos.</div></div>` : ''}
+  <div class="card rise" id="resumen-box" style="animation-delay:.07s"><div class="mut small">La solicitud queda guardada como pendiente. La generación de resúmenes todavía no está activada en 念; instalar esta versión no genera resúmenes ni envía avisos.</div></div>` : ''}
   ${fails.length ? `<div class="sec rise" style="animation-delay:.08s"><h2>Falladas${blanks ? ' y en blanco' : ''} (${fails.length})</h2></div>` +
     fails.map((a,i)=>{ const q = byId[a.question_id]; if(!q) return ''; return `
     <div class="card fail-q rise" style="animation-delay:${.1+i*.03}s">
@@ -2588,7 +2588,7 @@ function openSummary(id, b) {
 /* ---------- Cuenta / Personalización ---------- */
 const PERS_ESTADO = { pendiente:['Pendiente','warn'], en_proceso:['En proceso','acc'], aplicada:['Aplicada','ok'], descartada:['Descartada',''] };
 
-/* Version de SEI y su historial. Regla (el usuario, 24-nov-2026): subir el ultimo numero con cada
+/* Version de 念 y su historial. Regla (el usuario, 24-nov-2026): subir el ultimo numero con cada
    cambio notable (3.0.1, 3.0.2...), el del medio para un cambio grande (3.1.x) y el primero
    para uno muy grande (4.0). El historial se muestra en Configuracion, sin datos personales. */
 const SEI_VERSION = '5.0.12';
@@ -2639,7 +2639,7 @@ const SEI_HISTORY = [
   ['5.0.5', '2 dic 2026', 'Inicio: el widget de la próxima tarea importante (ej. «quedan 12 días») se puede pulsar y te lleva a su día en la Agenda, resaltando el evento con su hora si lo hay. Y el botón Agenda abre siempre la semana actual.'],
   ['5.0.4', '2 dic 2026', 'Comida: cambios en el módulo de comida (plan del día, recetas, lista de la compra y despensa).'],
   ['5.0.3', '2 dic 2026', 'Salud > Deporte: quitada la sección Sesiones (los datos siguen guardados). Simulacros: el simulacro que ya has hecho aparece en verde (dorado si sacas 100%).'],
-  ['5.0.2', '2 dic 2026', 'Fuera el cometa de todo SEI: logo e iconos (app, iPhone, favicon, notificaciones) quedan solo con el kanji 整, y los fondos de noche y madrugada se han retocado para quitar el cometa del cielo.'],
+  ['5.0.2', '2 dic 2026', 'Fuera el cometa de todo 念: logo e iconos (app, iPhone, favicon, notificaciones) quedan solo con el kanji 整, y los fondos de noche y madrugada se han retocado para quitar el cometa del cielo.'],
   ['5.0.1', '2 dic 2026', 'Estudios: los títulos de las partes de audio ya no repiten «Unidad N», para que ocupen menos líneas.'],
   ['5.0.0', '2 dic 2026', 'Versión 5. Estudios: la flecha de cada unidad ya no abre el PDF, abre sus audios (podcast por unidad) con play, barra de avance, velocidad y paso automático a la siguiente parte. Sigue sonando al repintar la pantalla.'],
   ['4.5.2', '2 dic 2026', 'Comida: cambios en el módulo de comida (plan del día, recetas, lista de la compra y despensa).'],
@@ -2677,7 +2677,7 @@ const SEI_HISTORY = [
   ['4.4.6', '1 dic 2026', 'Dinero se queda solo en Movimientos: se ocultan los bloques Mis cuentas (saldos) y Autónomo (Neto 4T, Ahorro del mes, Estimación Hacienda). Es reversible y no toca datos: cuentas, cálculos y el atajo de Apple Pay siguen funcionando y todo vuelve cuando quiera.'],
   ['4.4.5', '1 dic 2026', 'Los tests solo iniciados y no terminados ya no se guardan: si un simulacro se abandona sin responder ninguna pregunta (o el reloj llega a cero sin respuestas), no se registra el intento en el historial. Solo se guarda lo realmente terminado y corregido.'],
   ['4.4.4', '1 dic 2026', 'Franja de medianoche movida: ahora es el previo al amanecer, de las 4:00 hasta el amanecer; la noche va desde la puesta de sol hasta las 4:00. Nuevo fondo de medianoche elegido por el usuario (cometa nocturno anime, fuente real 8K 7680x4320) a pantalla completa, con variante ligera en el móvil. Historial de versiones anidado por niveles: V4 se abre a V4.1, V4.2...; cada uno a sus subversiones; y cada versión muestra su información al expandirse.'],
-  ['4.4.3', '1 dic 2026', 'El pie "SEI versión / Privacidad" sale de Inicio y de la Agenda en móvil y ordenador; la versión y el enlace de Privacidad siguen en Configuración › Info. El historial de versiones pasa a ser una lista de desplegables: solo se ven los nombres (V4.4.3, V4.4.2...) y cada uno se abre con su información.'],
+  ['4.4.3', '1 dic 2026', 'El pie "念 versión / Privacidad" sale de Inicio y de la Agenda en móvil y ordenador; la versión y el enlace de Privacidad siguen en Configuración › Info. El historial de versiones pasa a ser una lista de desplegables: solo se ven los nombres (V4.4.3, V4.4.2...) y cada uno se abre con su información.'],
   ['4.4.2', '1 dic 2026', 'Inicio (el usuario): la tarjeta del día desplegada ya no corta las filas de abajo en el Mac (Repaso de examen y Japonés se ven enteras; el Inicio a altura fija la aplastaba). Y nuevo fondo de atardecer elegido por el usuario, con el acento de esa franja pasando de melocotón al rosa del resplandor de la imagen.'],
   ['4.4.1', '1 dic 2026', 'Economía (el usuario): Dinero deja de ser una pestaña propia y pasa a ser el tercer apartado de Economía, junto a Facturas y Ahorro, con las mismas tarjetas de acceso. En Ahorro se quita el bloque Movimientos, que estaba duplicado con el de Economía > Dinero (no se borra ningún dato, solo la vista). Y en Movimientos ahora hay dos carpetas: Fijos por un lado y Pagos variables por otro, con las categorías (Café, Peajes, Super...) dentro de variables.'],
   ['4.4', '1 dic 2026', 'Dinero estrena Mis cuentas: tus cuentas (Banco A, Banco B, efectivo...) con saldo y lo gastado este mes, pagos que llegan solos desde Apple Pay con un atajo del iPhone (o se anotan a mano) y la lista de pagos registrados. Es un registro personal: nada de ahí cuenta en el Neto del trimestre ni en los modelos 130/303. Los nombres y saldos viven solo en tu Supabase.'],
@@ -2727,7 +2727,7 @@ const SEI_HISTORY = [
   ['3.2.3', '26 nov 2026', 'Corregido un fallo que impedía abrir Configuración.'],
   ['3.2.2', '25 nov 2026', 'La racha ya no se pone a 0 durante el día: si ayer pasaste los 10.000 pasos, sigue contando, y sube en cuanto hoy los pases.'],
   ['3.2.1', '25 nov 2026', 'Salud: kcal calibradas con tu PitPat (9.070 pasos = 377,8 kcal); coeficiente propio por km y por paso.'],
-  ['3.2.0', '24 nov 2026', 'Notificaciones de SEI: te avisa al pasar los 10.000 pasos, si te faltan pocos, si tu racha peligra, de tus exámenes (30/14/7 días), de tests y japonés pendientes, de récords en tu música y de la factura del mes.'],
+  ['3.2.0', '24 nov 2026', 'Notificaciones de 念: te avisa al pasar los 10.000 pasos, si te faltan pocos, si tu racha peligra, de tus exámenes (30/14/7 días), de tests y japonés pendientes, de récords en tu música y de la factura del mes.'],
   ['3.1.3', '24 nov 2026', 'Deporte: la racha de entreno cuenta los días con más de 10.000 pasos; si hoy aún no llegas, marca 0 hasta que los pases.'],
   ['3.1.2', '24 nov 2026', 'Salud: las kcal del día se estiman solo con los km totales de Apple Salud (0,53 × tu peso × km); la cinta ya va incluida y no se suma aparte.'],
   ['3.1.1', '24 nov 2026', 'Inicio: la tarjeta del día empieza plegada al abrir la app; la despliegas tú si quieres verla.'],
@@ -2751,7 +2751,7 @@ function vCuenta() {
     </div>
   </div>
 
-  <div class="sec rise" style="animation-delay:.02s"><h2>Tu SEI</h2></div>
+  <div class="sec rise" style="animation-delay:.02s"><h2>Tu 念</h2></div>
   <div class="card rise" style="animation-delay:.03s">
     ${instinctUso && typeof instinctUso.pct === 'number' ? `
     <div class="row"><b class="grow">Uso de Instinct</b><b style="font-size:18px">${instinctUso.pct}<small class="mut" style="font-size:12px;font-weight:600">/100</small></b></div>
@@ -2794,7 +2794,7 @@ function vCuenta() {
 
   <div class="sec rise" style="animation-delay:.08s"><h2>Notificaciones</h2></div>
   <div class="card rise" style="animation-delay:.09s">
-    <div class="mut small" style="margin-bottom:10px">Avisos de SEI: recordatorios de estudio, exámenes y novedades. En iPhone hace falta tener la app instalada en pantalla de inicio (Safari → Compartir → Añadir a pantalla de inicio) y abrirla desde el icono.</div>
+    <div class="mut small" style="margin-bottom:10px">Avisos de 念: recordatorios de estudio, exámenes y novedades. En iPhone hace falta tener la app instalada en pantalla de inicio (Safari → Compartir → Añadir a pantalla de inicio) y abrirla desde el icono.</div>
     <div class="row"><button class="btn primary grow" id="push-enable">Activar notificaciones</button>
     <button class="btn" id="push-test" style="display:none">Probar</button></div>
     <div id="push-msg" class="mut small" style="margin-top:6px"></div>
@@ -2809,8 +2809,8 @@ function vCuenta() {
 
   <div class="sec rise" style="animation-delay:.1s"><h2>Info</h2></div>
   <div class="card rise" style="animation-delay:.12s">
-    <div class="row"><b class="grow" style="font-size:14px">SEI</b><span class="pill acc">V${SEI_VERSION}</span></div>
-    <div class="mut small" style="margin-top:6px">Tus peticiones e imágenes son privadas: las ves tú y el asistente que tú autorices, y solo se usan para personalizar SEI.</div>
+    <div class="row"><b class="grow" style="font-size:14px">念</b><span class="pill acc">V${SEI_VERSION}</span></div>
+    <div class="mut small" style="margin-top:6px">Tus peticiones e imágenes son privadas: las ves tú y el asistente que tú autorices, y solo se usan para personalizar 念.</div>
     <div style="margin-top:8px"><a href="/privacy.html" style="color:var(--acc);text-decoration:none;font-size:13px">Privacidad</a></div>
     <details style="margin-top:10px"><summary class="mut small" style="cursor:pointer;font-weight:700;letter-spacing:.05em;color:#b9bfcc">HISTORIAL DE VERSIONES</summary>
     ${seiHistorialAnidado()}
@@ -2850,12 +2850,12 @@ async function enablePush(msgEl) {
     return true;
   } catch(e) {
     console.error('push', e);
-    msgEl.textContent='No se pudo activar. En iPhone, asegúrate de abrir SEI desde el icono instalado en pantalla de inicio.';
+    msgEl.textContent='No se pudo activar. En iPhone, asegúrate de abrir 念 desde el icono instalado en pantalla de inicio.';
     return false;
   }
 }
 
-/* ---------- Avisos de SEI (3.2): notificaciones al abrir la app o importar datos.
+/* ---------- Avisos de 念 (3.2): notificaciones al abrir la app o importar datos.
    Las muestra el service worker con el permiso ya concedido; sin servidor ni coste.
    Cada aviso sale como mucho una vez al dia (marcas en localStorage sala_notifs). ---------- */
 const hoyKeyLocal = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -2893,14 +2893,14 @@ async function checkNotifsDia() {
       const { dias } = examInfo(cfgx);
       if (dias === null || dias < 0) continue;
       const t = (cfgx && cfgx.title) || 'Exámenes';
-      if (dias <= 7) await seiNotifyOnce(id + '-7', 'SEI · Estudios', `${dias === 1 ? 'Queda' : 'Quedan'} ${dias} día${dias === 1 ? '' : 's'} para ${t}. Última semana: un repaso al día y listo.`);
-      else if (dias <= 14) await seiNotifyOnce(id + '-14', 'SEI · Estudios', `Quedan ${dias} días para ${t}. Dos semanas: buen momento para apretar.`);
-      else if (dias <= 30) await seiNotifyOnce(id + '-30', 'SEI · Estudios', `Quedan ${dias} días para ${t}. Empieza suave y llegas sobrado.`);
+      if (dias <= 7) await seiNotifyOnce(id + '-7', '念 · Estudios', `${dias === 1 ? 'Queda' : 'Quedan'} ${dias} día${dias === 1 ? '' : 's'} para ${t}. Última semana: un repaso al día y listo.`);
+      else if (dias <= 14) await seiNotifyOnce(id + '-14', '念 · Estudios', `Quedan ${dias} días para ${t}. Dos semanas: buen momento para apretar.`);
+      else if (dias <= 30) await seiNotifyOnce(id + '-30', '念 · Estudios', `Quedan ${dias} días para ${t}. Empieza suave y llegas sobrado.`);
     }
     if (hora >= 19 && !(cache.testAttempts || []).some(a => esHoyLocal(a.created_at)))
-      await seiNotifyOnce('test-dia', 'SEI · Estudios', 'Hoy aún no has hecho ningún test. ¿Un repaso rápido de 5 minutos?');
+      await seiNotifyOnce('test-dia', '念 · Estudios', 'Hoy aún no has hecho ningún test. ¿Un repaso rápido de 5 minutos?');
     if (hora >= 18 && jpHoy && !jpHechoHoy())
-      await seiNotifyOnce('jp-dia', 'SEI · Japonés', jpHoy.review ? `Repaso de japonés pendiente: ${jpHoy.title}.` : `Tu japonés de hoy sigue pendiente: ${jpHoy.title}.`);
+      await seiNotifyOnce('jp-dia', '念 · Japonés', jpHoy.review ? `Repaso de japonés pendiente: ${jpHoy.title}.` : `Tu japonés de hoy sigue pendiente: ${jpHoy.title}.`);
   } catch(_) {}
 }
 
@@ -2933,7 +2933,7 @@ function openCuenta() {
   pushTest.onclick = async () => {
     pushTest.disabled=true; pushMsg.textContent='Enviando prueba...';
     try {
-      const { error } = await sb.functions.invoke('push-send', { body:{ title:'SEI', body:'¡Funciona! Ya te llegan las notificaciones.' } });
+      const { error } = await sb.functions.invoke('push-send', { body:{ title:'念', body:'¡Funciona! Ya te llegan las notificaciones.' } });
       pushMsg.textContent = error ? 'Falló el envío. Inténtalo de nuevo.' : 'Enviada. Te debería llegar en unos segundos.';
     } catch(_) { pushMsg.textContent='Falló el envío. Inténtalo de nuevo.'; }
     pushTest.disabled=false;
@@ -3454,9 +3454,9 @@ async function suAceptar(n, btn) {
         end:   { dateTime: keyFor(endOff) + 'T' + hhmm(endM) + ':00', timeZone: 'Europe/Madrid' },
         extendedProperties: { private: { sei: 'sueno' } } };
     };
-    /* Antes de crear: borra los DORMIR/DESPERTARSE que SEI creo para esa misma
+    /* Antes de crear: borra los DORMIR/DESPERTARSE que 念 creo para esa misma
        noche (±12 h del nuevo horario), para no dejar dos dormires ni dos despertares.
-       Solo cuentan los marcados por SEI o, los antiguos, con titulo exacto y 10 min. */
+       Solo cuentan los marcados por 念 o, los antiguos, con titulo exacto y 10 min. */
     say('Revisando eventos anteriores de esa noche…', true);
     const when = ev => new Date(keyFor(ev.off) + 'T' + hhmm(ev.m) + ':00');
     const nuevos = { 'DORMIR': when({ off: dDormir, m: mDormir }), 'DESPERTARSE': when({ off: dDesp, m: mDesp }) };
@@ -3703,9 +3703,9 @@ function openLesson(l) {
 function renderLogin(msg) {
   document.body.classList.remove('logged-in');
   h(`<main><div class="login-wrap">
-  <div class="logo-mark"><svg width="34" height="34" viewBox="0 0 64 64" fill="none"><path d="M19.244324324324328 40.770810810810815V47.01513513513513H13.205405405405408V51.0H50.79459459459459V47.01513513513513H34.28V44.92H44.92V41.34594594594595H34.28V39.41513513513514H48.20648648648648V35.51243243243243H15.670270270270272V39.41513513513514H29.432432432432435V47.01513513513513H23.968648648648653V40.770810810810815ZM37.03243243243243 13.041081081081082C36.08756756756757 16.532972972972974 34.32108108108108 19.77837837837838 31.97945945945946 22.078918918918923V19.819459459459463H25.201081081081085V18.422702702702704H32.5545945945946V15.095135135135138H25.201081081081085V13.0H20.92864864864865V15.095135135135138H13.534054054054057V18.422702702702704H20.92864864864865V19.819459459459463H14.478918918918922V27.78918918918919H19.244324324324328C17.436756756756758 29.391351351351354 14.889729729729734 30.952432432432435 12.712432432432436 31.815135135135137C13.575135135135138 32.5545945945946 14.848648648648652 33.910270270270274 15.464864864864868 34.855135135135136C17.231351351351353 33.910270270270274 19.244324324324328 32.43135135135135 20.92864864864865 30.78810810810811V34.69081081081082H25.201081081081085V30.3772972972973C26.803243243243244 31.486486486486488 28.651891891891893 32.760000000000005 29.63783783783784 33.58162162162162L31.240000000000002 31.486486486486488C32.1027027027027 32.30810810810811 33.458378378378384 34.0745945945946 33.95135135135135 34.97837837837838C36.86810810810811 33.95135135135135 39.37405405405406 32.67783783783784 41.469189189189194 30.993513513513516C43.44108108108108 32.63675675675676 45.7827027027027 34.0745945945946 48.57621621621622 35.01945945945946C49.15135135135135 33.86918918918919 50.383783783783784 32.061621621621626 51.28756756756757 31.15783783783784C48.57621621621622 30.45945945945946 46.31675675675676 29.350270270270272 44.42702702702703 27.953513513513517C45.905945945945945 26.063783783783787 47.056216216216214 23.763243243243245 47.836756756756756 21.051891891891895H50.58918918918919V17.231351351351353H40.31891891891892C40.729729729729726 16.20432432432433 41.09945945945946 15.13621621621622 41.428108108108106 14.068108108108113ZM18.299459459459463 22.69513513513514H20.92864864864865V24.913513513513514H18.299459459459463ZM25.201081081081085 22.69513513513514H27.953513513513514V24.913513513513514H25.201081081081085ZM26.803243243243244 27.78918918918919H31.97945945945946V23.64C32.84216216216217 24.502702702702706 33.82810810810811 25.652972972972975 34.32108108108108 26.26918918918919C34.9372972972973 25.694054054054057 35.553513513513515 25.03675675675676 36.12864864864865 24.33837837837838C36.78594594594595 25.570810810810812 37.60756756756757 26.762162162162163 38.55243243243243 27.953513513513517C36.62162162162162 29.473513513513517 34.19783783783784 30.623783783783786 31.322162162162165 31.404324324324325L32.02054054054054 30.50054054054054ZM43.19459459459459 21.051891891891895C42.7427027027027 22.571891891891894 42.08540540540541 23.88648648648649 41.26378378378378 25.07783783783784C40.1545945945946 23.804324324324327 39.25081081081081 22.40756756756757 38.593513513513514 21.051891891891895Z" fill="#ffffff" fill-rule="evenodd"/></svg></div>
-  <h1>SEI</h1>
-  <div class="sub">El corazón de tu organización.</div>
+  <div class="logo-mark"><span class="lm-kj">念</span></div>
+  
+  <div class="sub">Tu sala de estudio y trabajo.</div>
   <div class="login-card">
     <label>Email</label><input id="li-email" type="email" autocomplete="email" placeholder="tu@gmail.com">
     <label>Contraseña</label><input id="li-pass" type="password" autocomplete="current-password" placeholder="••••••••">
@@ -3727,7 +3727,7 @@ function renderLogin(msg) {
 }
 
 /* ---------- Sesión persistente sin conexión (petición del usuario, 22-nov-2026):
-   abrir SEI sin internet con la última sesión y los datos cacheados (los sirve
+   abrir 念 sin internet con la última sesión y los datos cacheados (los sirve
    el service worker), sin pedir login a la fuerza. Los cambios hechos offline se
    encolan en localStorage y se suben solos al volver la red. ---------- */
 const OFFUSER_KEY = 'sala_offline_user';
@@ -3963,13 +3963,13 @@ function splashStep(pct, msg) {
 
 async function boot() {
   if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) {
-    h(`<main><div class="login-wrap"><div class="logo-mark"><svg width="34" height="34" viewBox="0 0 64 64" fill="none"><path d="M19.244324324324328 40.770810810810815V47.01513513513513H13.205405405405408V51.0H50.79459459459459V47.01513513513513H34.28V44.92H44.92V41.34594594594595H34.28V39.41513513513514H48.20648648648648V35.51243243243243H15.670270270270272V39.41513513513514H29.432432432432435V47.01513513513513H23.968648648648653V40.770810810810815ZM37.03243243243243 13.041081081081082C36.08756756756757 16.532972972972974 34.32108108108108 19.77837837837838 31.97945945945946 22.078918918918923V19.819459459459463H25.201081081081085V18.422702702702704H32.5545945945946V15.095135135135138H25.201081081081085V13.0H20.92864864864865V15.095135135135138H13.534054054054057V18.422702702702704H20.92864864864865V19.819459459459463H14.478918918918922V27.78918918918919H19.244324324324328C17.436756756756758 29.391351351351354 14.889729729729734 30.952432432432435 12.712432432432436 31.815135135135137C13.575135135135138 32.5545945945946 14.848648648648652 33.910270270270274 15.464864864864868 34.855135135135136C17.231351351351353 33.910270270270274 19.244324324324328 32.43135135135135 20.92864864864865 30.78810810810811V34.69081081081082H25.201081081081085V30.3772972972973C26.803243243243244 31.486486486486488 28.651891891891893 32.760000000000005 29.63783783783784 33.58162162162162L31.240000000000002 31.486486486486488C32.1027027027027 32.30810810810811 33.458378378378384 34.0745945945946 33.95135135135135 34.97837837837838C36.86810810810811 33.95135135135135 39.37405405405406 32.67783783783784 41.469189189189194 30.993513513513516C43.44108108108108 32.63675675675676 45.7827027027027 34.0745945945946 48.57621621621622 35.01945945945946C49.15135135135135 33.86918918918919 50.383783783783784 32.061621621621626 51.28756756756757 31.15783783783784C48.57621621621622 30.45945945945946 46.31675675675676 29.350270270270272 44.42702702702703 27.953513513513517C45.905945945945945 26.063783783783787 47.056216216216214 23.763243243243245 47.836756756756756 21.051891891891895H50.58918918918919V17.231351351351353H40.31891891891892C40.729729729729726 16.20432432432433 41.09945945945946 15.13621621621622 41.428108108108106 14.068108108108113ZM18.299459459459463 22.69513513513514H20.92864864864865V24.913513513513514H18.299459459459463ZM25.201081081081085 22.69513513513514H27.953513513513514V24.913513513513514H25.201081081081085ZM26.803243243243244 27.78918918918919H31.97945945945946V23.64C32.84216216216217 24.502702702702706 33.82810810810811 25.652972972972975 34.32108108108108 26.26918918918919C34.9372972972973 25.694054054054057 35.553513513513515 25.03675675675676 36.12864864864865 24.33837837837838C36.78594594594595 25.570810810810812 37.60756756756757 26.762162162162163 38.55243243243243 27.953513513513517C36.62162162162162 29.473513513513517 34.19783783783784 30.623783783783786 31.322162162162165 31.404324324324325L32.02054054054054 30.50054054054054ZM43.19459459459459 21.051891891891895C42.7427027027027 22.571891891891894 42.08540540540541 23.88648648648649 41.26378378378378 25.07783783783784C40.1545945945946 23.804324324324327 39.25081081081081 22.40756756756757 38.593513513513514 21.051891891891895Z" fill="#ffffff" fill-rule="evenodd"/></svg></div><h1>SEI</h1>
+    h(`<main><div class="login-wrap"><div class="logo-mark"><span class="lm-kj">念</span></div>
     <div class="notice">Falta config.js o está incompleto. Revisa el README.</div></div></main>`);
     return;
   }
   h(`<main class="splash-main"><div class="splash" id="sei-splash">
-    <div class="splash-kanji">\u6574</div>
-    <div class="splash-sei">SEI</div>
+    <div class="splash-kanji">念</div>
+    <div class="splash-sei">念</div>
     <div class="splash-bar"><i id="splash-fill"></i></div>
     <div class="splash-msg" id="splash-msg">Abriendo tu sala\u2026</div>
   </div></main>`);
@@ -4032,7 +4032,7 @@ async function boot() {
   if (!sess) renderLogin();
 }
 
-/* ---------- Buscador SEI (Cmd/Ctrl+K): filtra datos ya cargados en el cliente ---------- */
+/* ---------- Buscador 念 (Cmd/Ctrl+K): filtra datos ya cargados en el cliente ---------- */
 let sbpEl = null, sbpSel = 0, sbpItems = [];
 function sbpIndex() {
   const ix = [];
@@ -4058,7 +4058,7 @@ function openSearch() {
     sbpEl = document.createElement('div');
     sbpEl.className = 'sbp-overlay';
     sbpEl.style.display = 'none';
-    sbpEl.innerHTML = `<div class="sbp"><input id="sbp-in" placeholder="Buscar en SEI..." autocomplete="off"><div class="sbp-list"></div></div>`;
+    sbpEl.innerHTML = `<div class="sbp"><input id="sbp-in" placeholder="Buscar en 念..." autocomplete="off"><div class="sbp-list"></div></div>`;
     document.body.appendChild(sbpEl);
     sbpEl.addEventListener('click', e => { if (e.target === sbpEl) closeSearch(); });
     const inp = sbpEl.querySelector('#sbp-in');

@@ -137,12 +137,12 @@ async function loadFact() {
   ]);
   cfg = c.data ? c.data.payload : null;
   facturas = f.data || [];
-  /* Aviso del dia de emision (SEI 3.2): si toca emitir la factura del mes, notifica una vez. */
+  /* Aviso del dia de emision (念 3.2): si toca emitir la factura del mes, notifica una vez. */
   try {
     const now = new Date();
     const fEm = cfg && fechaEmision(now.getFullYear(), now.getMonth(), cfg.dia_emision || 25);
     if (cfg && !facturas.some(x => x.mes === mesKey(now)) && now >= fEm && ctx.notify) {
-      await ctx.notify('factura-mes', 'SEI · Facturas', `Toca emitir la factura de ${MESES[now.getMonth()]}. El borrador te espera en Facturas.`);
+      await ctx.notify('factura-mes', '念 · Facturas', `Toca emitir la factura de ${MESES[now.getMonth()]}. El borrador te espera en Facturas.`);
     }
   } catch(_) {}
 }

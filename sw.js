@@ -1,13 +1,13 @@
-/* SEI — service worker v2: notificaciones push + modo sin conexión.
+/* 念 — service worker v2: notificaciones push + modo sin conexión.
    Cachea la app (shell), el fondo y las lecturas de datos (REST) para consulta offline.
    Nunca cachea /auth/ ni /storage/ (credenciales y URLs firmadas), ni escrituras. */
-const SHELL = 'sala-shell-v156';
+const SHELL = 'sala-shell-v157';
 const DATA = 'sala-data-v2';
 const AUDIO = 'sala-audio-v1';
 /* Mantener estas versiones en sincronía con index.html al desplegar. */
 const SHELL_URLS = [
   './', 'index.html',
-  'app.css?v=168', 'app.js?v=1491', 'config.js?v=31', 'kana-strokes.js?v=120',
+  'app.css?v=168', 'app.js?v=1492', 'config.js?v=31', 'kana-strokes.js?v=120',
   'jp-content.js?v=3', 'japanese.js?v=11', 'music.js?v=8', 'comida.js?v=21', 'comer.js?v=15', 'despensa.js?v=2', 'deporte.js?v=32', 'dinero.js?v=18', 'facturas.js?v=16', 'ahorro.js?v=14',
   'tema.js?v=12', 'fondo-fuji.svg?v=1', 'logo.svg?v=5',
   'icon-192.png?v=9', 'favicon-32.png?v=9', 'pjs-latin.woff2?v=1', 'pjs-latin-ext.woff2?v=1',
@@ -79,7 +79,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch (_) {}
-  const title = data.title || 'SEI';
+  const title = data.title || '念';
   e.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
     icon: 'icon-192.png',

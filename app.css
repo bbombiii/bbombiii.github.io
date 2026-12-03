@@ -1052,7 +1052,7 @@ body.offline #offline-bar{display:block}
 .diario-foot .btn{text-decoration:none}
 
 /* Marca SEI 整 (rename de Mi Sala): título de la barra lateral en escritorio. */
-@media(min-width:960px){.tabbar::before{content:'整 SEI'}}
+@media(min-width:960px){.tabbar::before{content:'念'}}
 
 /* ---- v81 (22-nov-2026): marca SEI - kanji tipografico (Noto Sans CJK JP Bold) ---- */
 @media(min-width:960px){
@@ -1385,7 +1385,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
   main{max-width:1040px!important;padding:40px 36px 56px!important}
   .tabbar{width:92px!important;margin:16px 0 16px 16px;height:calc(100vh - 32px);position:sticky;top:16px;align-self:flex-start;
     padding:22px 8px!important;border:1px solid rgba(var(--t-line-rgb),.14)!important;border-radius:28px!important;gap:6px!important;align-items:center!important;overflow:hidden}
-  .tabbar::before{content:'整'!important;display:grid!important;place-items:center;width:44px;height:44px;margin:0 auto 14px!important;padding:0!important;border-radius:14px;font-size:22px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--t-acc3),var(--t-acc2));box-shadow:0 0 18px rgba(var(--t-acc2-rgb),.45)}
+  .tabbar::before{content:'念'!important;display:grid!important;place-items:center;width:44px;height:44px;margin:0 auto 14px!important;padding:0!important;border-radius:14px;font-size:22px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--t-acc3),var(--t-acc2));box-shadow:0 0 18px rgba(var(--t-acc2-rgb),.45)}
   .tabbar button{flex-direction:column!important;justify-content:center!important;gap:4px!important;width:100%!important;padding:10px 2px!important;border-radius:16px!important;font-size:11px!important}
   .tabbar button .tab-lab{font-size:11px;line-height:1.1;max-width:78px;overflow:hidden;text-overflow:ellipsis}
   .tabbar button.on{background:rgba(var(--t-acc2-rgb),.22)!important;box-shadow:inset 0 0 0 1px rgba(var(--t-acc-rgb),.35)}
@@ -1536,3 +1536,8 @@ html body.theme-onepiece::after, html[data-tema] body.theme-onepiece::after{cont
   background:linear-gradient(180deg, rgba(12,14,19,.10) 0%, rgba(12,14,19,.18) 30%, rgba(12,14,19,.42) 45%, rgba(12,14,19,.80) 68%, rgba(12,14,19,.92) 100%) !important}
 @media (min-width:960px){ html body.theme-onepiece::before{background-image:url('fondo-barcos-wide.jpg') !important;background-position:right top !important} }
 #pi-card{display:none !important}
+
+/* Marca 念 */
+.logo-mark .lm-kj{font-size:36px;font-weight:800;line-height:1;letter-spacing:.02em}
+#pre-splash b{font-size:140px !important}
+.splash-kanji{font-size:140px !important}
