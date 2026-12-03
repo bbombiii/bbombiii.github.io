@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="SEI">
+<link rel="manifest" href="manifest.webmanifest?v=9">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=9">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=9">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=9">
+<title>SEI lite</title>
+<link rel="preload" as="font" type="font/woff2" href="pjs-latin.woff2?v=1" crossorigin>
+<style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;src:url(pjs-latin-ext.woff2?v=1) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;src:url(pjs-latin.woff2?v=1) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html,body{margin:0;background:#090b12;color:#eef0f6;font-family:-apple-system,system-ui,sans-serif}
+#pre-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#pre-splash b{font-size:150px;line-height:1;font-weight:700;font-family:'Hiragino Sans','Yu Gothic',sans-serif;text-shadow:0 0 34px rgba(56,189,248,.55),0 0 90px rgba(139,92,246,.45)}
+#pre-splash i{font-style:normal;font-size:30px;font-weight:800;letter-spacing:.42em;padding-left:.42em}
+#pre-splash em{font-style:normal;font-size:12px;color:#5d667a}
+#pre-splash span{font-size:13.5px;color:#949db1}
+#sei-rescue{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:99999;background:rgba(14,18,42,.95);border:1px solid rgba(150,190,255,.35);border-radius:18px;padding:16px;text-align:center;font-size:14px;color:#eef0f6;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#sei-rescue button{margin:10px 4px 0;padding:11px 18px;border-radius:14px;border:0;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6)}
+#sei-rescue button.s{background:rgba(255,255,255,.12)}</style>
+<link rel="stylesheet" href="app.css?v=111">
+<link rel="stylesheet" href="lite.css?v=1">
+</head>
+<body>
+<script>
+/* iOS standalone sin soporte de @media (display-mode): marca la clase para el CSS. */
+if (window.navigator.standalone === true) document.documentElement.classList.add('ios-standalone');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+<div id="app"><div id="pre-splash"><b>整</b><i>SEI</i><span id="pre-msg">Abriendo tu sala…</span><em id="pre-t"></em></div></div>
+<script>(function(){var t0=Date.now(),m="Descargando la app…";window.seiStage=function(s){m=s;};var iv=setInterval(function(){var p=document.getElementById("pre-msg"),e=document.getElementById("pre-t");if(!p){clearInterval(iv);return;}p.textContent=m;e.textContent=Math.round((Date.now()-t0)/1000)+" s";},500);})();</script>
+<div id="offline-bar" role="status">Sin conexión · estás viendo tus últimos datos guardados</div>
+<button id="sb-search" type="button" aria-label="Buscar en SEI"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Buscar en SEI...<span class="kbd">⌘K</span></button>
+<script>
+/* Red de seguridad: si la app no llega a pintarse, avisa y ofrece recargar (nunca pantalla vacia). */
+(function(){
+  var mounted=function(){return !!document.querySelector('.tabbar,.login-wrap,.login-card');};
+  window.seiClean=function(){
+    var p=[];
+    try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister();}));}));}catch(e){}
+    try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}));}catch(e){}
+    Promise.all(p).catch(function(){}).then(function(){location.replace(location.pathname+'?r='+Date.now());});
+  };
+  function rescue(msg){
+    if(mounted())return;
+    var b=document.getElementById('sei-rescue');
+    if(!b){b=document.createElement('div');b.id='sei-rescue';document.body.appendChild(b);}
+    b.innerHTML='<div>'+msg+'</div><button onclick="location.reload()">Recargar</button><button class="s" onclick="seiClean()">Limpiar y recargar</button>';
+  }
+  window.addEventListener('error',function(e){setTimeout(function(){rescue('Algo ha fallado al abrir SEI.');},1500);});
+  window.addEventListener('unhandledrejection',function(){setTimeout(function(){rescue('Algo ha fallado al abrir SEI.');},1500);});
+  setTimeout(function(){rescue('Esta tardando mas de lo normal. Puede ser la conexi\u00f3n lenta, sigo intent\u00e1ndolo.');},12000);
+  setInterval(function(){var b=document.getElementById('sei-rescue');if(b&&mounted())b.remove();},1000);
+  setTimeout(function(){
+    if(mounted())return;
+    try{if(!sessionStorage.getItem('sei_auto_retry')){sessionStorage.setItem('sei_auto_retry','1');seiClean();}}catch(e){}
+  },30000);
+})();
+</script>
+<script src="config.js?v=29"></script>
+<script async src="kana-strokes.js?v=120"></script>
+<script type="module" src="app.js?v=1375" onerror="document.title='SEI';setTimeout(function(){var d=document.createElement('div');d.id='sei-rescue';d.innerHTML='<div>No se pudo cargar la app.</div><button onclick=location.reload()>Recargar</button><button class=s onclick=seiClean()>Limpiar y recargar</button>';document.body.appendChild(d)},500)"></script>
+</body>
+</html>
