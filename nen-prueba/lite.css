@@ -1,0 +1,4 @@
+/* Variante ligera: mismo diseño sin blur, halos ni animaciones (para móviles lentos). */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;transition:none!important;filter:none!important;text-shadow:none!important}
+body:not(.theme-onepiece){background-image:none!important;background-attachment:scroll!important}
+body::before,body::after{display:none!important}

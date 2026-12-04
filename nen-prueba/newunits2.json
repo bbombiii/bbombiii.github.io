@@ -1,0 +1,48 @@
+[
+  {
+    "id": "verbs2",
+    "title": "La forma て: pide cosas y cuenta lo que pasa ahora",
+    "desc": "〜てください y 〜ています con los verbos que ya conoces.",
+    "notes": [
+      "La forma て conecta el verbo con otras ideas. たべます → たべて tabete · のみます → のんで nonde · いきます → いって itte. Cada verbo la forma a su modo; se fija con la práctica.",
+      "みてください。Mite kudasai. = Mira, por favor. 〜てください pide una acción con cortesía. みます mimasu = mirar / ver.",
+      "よんでください。Yonde kudasai. = Léelo, por favor. Los verbos en 〜みます, como よみます, hacen la forma て en 〜んで.",
+      "いまべんきょうしています。Ima benkyou shite imasu. = Estoy estudiando ahora. 〜ています describe una acción en curso. いま ima = ahora.",
+      "Ya conoces ねこがいます: います habla de personas y animales. Para cosas se usa あります arimasu: ほんがあります = hay un libro."
+    ],
+    "qs": [
+      {"id": "verbs2-0", "q": "«Mira, por favor»: みて＿＿。", "opts": ["ください", "ます", "ました", "ません"], "a": 0, "why": "〜てください pide una acción con cortesía: mite kudasai."},
+      {"id": "verbs2-1", "q": "Forma て de たべます (tabemasu).", "opts": ["たべて", "たべって", "たべきて", "たべんで"], "a": 0, "why": "たべます → たべて tabete."},
+      {"id": "verbs2-2", "q": "¿Qué significa べんきょうしています (benkyou shite imasu)?", "opts": ["está estudiando (ahora)", "estudió", "no estudia", "estudiará"], "a": 0, "why": "〜ています describe una acción en curso."},
+      {"id": "verbs2-3", "q": "Forma て de のみます (nomimasu).", "opts": ["のんで", "のみて", "のって", "のめて"], "a": 0, "why": "Los verbos en 〜みます la forman en 〜んで: nonde."},
+      {"id": "verbs2-4", "q": "Estoy leyendo ahora: いまほんをよんで＿＿。", "opts": ["います", "です", "ます", "ください"], "a": 0, "why": "よんでいます = estoy leyendo. いま añade «ahora»."},
+      {"id": "verbs2-5", "q": "¿Qué pides con きいてください (kiite kudasai)?", "opts": ["que escuche", "que hable", "que lea", "que escriba"], "a": 0, "why": "ききます kikimasu = escuchar; su forma て es きいて."},
+      {"id": "verbs2-6", "q": "Elige «hay un libro» (una cosa).", "opts": ["ほんがあります", "ほんがいます", "ほんですか", "ほんをよみます"], "a": 0, "why": "あります para cosas; います para personas y animales."},
+      {"id": "verbs2-7", "q": "¿Qué significa まってください (matte kudasai)?", "opts": ["espere, por favor", "venga, por favor", "mire, por favor", "coma, por favor"], "a": 0, "why": "まちます machimasu = esperar; forma て: まって."},
+      {"id": "verbs2-8", "q": "Hay un gato: ねこが＿＿。", "opts": ["います", "あります", "です", "みます"], "a": 0, "why": "Los animales usan います: neko ga imasu."}
+    ]
+  },
+  {
+    "id": "adjectives2",
+    "title": "Adjetivos II: ayer fue, no es, muy",
+    "desc": "Pasado y negativo de los dos tipos, y matices con とても.",
+    "notes": [
+      "Más adjetivos en い: あつい atsui = caliente · つめたい tsumetai = frío (al tacto) · たかい takai = caro, alto · おもしろい omoshiroi = interesante, divertido.",
+      "El pasado cambia la い final por かった: あつかった atsukatta = hacía calor / estaba caliente. El pasado negativo es くなかった: おいしくなかった oishikunakatta = no estaba rico.",
+      "Los adjetivos en な usan でした para el pasado: しずかでした shizuka deshita = era tranquilo. Su pasado negativo cortés: しずかではありませんでした.",
+      "とても totemo = muy · すこし sukoshi = un poco. Van delante del adjetivo: とてもおいしい totemo oishii = muy rico.",
+      "すきではありません suki dewa arimasen = no me gusta. すき es de tipo な, así que niega con ではありません."
+    ],
+    "qs": [
+      {"id": "adjectives2-0", "q": "¿Qué significa あつい (atsui)?", "opts": ["caliente", "frío", "caro", "divertido"], "a": 0, "why": "あつい = caliente (clima, comida, bebida)."},
+      {"id": "adjectives2-1", "q": "Pasado de あつい (atsui).", "opts": ["あつかった", "あついでした", "あつくない", "あついな"], "a": 0, "why": "La い final pasa a かった: atsukatta."},
+      {"id": "adjectives2-2", "q": "Pasado negativo de おいしい (oishii).", "opts": ["おいしくなかった", "おいしかった", "おいしくない", "おいしいでした"], "a": 0, "why": "El pasado negativo es くなかった: oishikunakatta."},
+      {"id": "adjectives2-3", "q": "«Era tranquilo»: しずか＿＿。", "opts": ["でした", "かった", "くない", "ではありません"], "a": 0, "why": "Los adjetivos en な usan でした: shizuka deshita."},
+      {"id": "adjectives2-4", "q": "Pasado negativo cortés de しずか (shizuka).", "opts": ["しずかではありませんでした", "しずかでした", "しずかくなかった", "しずかなでした"], "a": 0, "why": "Tipo な: ではありませんでした. (Forma coloquial: じゃなかった.)"},
+      {"id": "adjectives2-5", "q": "«No me gusta»: すき＿＿。", "opts": ["ではありません", "くない", "かった", "でした"], "a": 0, "why": "すき es de tipo な y niega con ではありません."},
+      {"id": "adjectives2-6", "q": "¿Qué significa とてもおいしい (totemo oishii)?", "opts": ["muy rico", "un poco rico", "no está rico", "estaba rico"], "a": 0, "why": "とても = muy; va delante del adjetivo."},
+      {"id": "adjectives2-7", "q": "¿Qué significa たかい (takai)?", "opts": ["caro, alto", "barato", "frío", "tranquilo"], "a": 0, "why": "たかい cubre dos ideas: caro y alto."},
+      {"id": "adjectives2-8", "q": "«El libro no era interesante»: ほんはおもしろ＿＿。", "opts": ["くなかった", "いでした", "かった", "ではありません"], "a": 0, "why": "おもしろい es de tipo い: pasado negativo くなかった."}
+    ]
+  }
+]

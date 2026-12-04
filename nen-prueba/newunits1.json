@@ -1,0 +1,48 @@
+[
+  {
+    "id": "particles2",
+    "title": "Partículas II: con quién, en qué y hasta dónde",
+    "desc": "へ, と, から, まで y も en frases nuevas.",
+    "notes": [
+      "がっこうへいきます。Gakkou e ikimasu. = Voy a la escuela. へ se escribe he, pero como partícula se lee e; marca la dirección, como el に de destino que ya conoces.",
+      "ともだちといきます。Tomodachi to ikimasu. = Voy con un amigo. と añade compañía: con alguien.",
+      "バスでいきます。Basu de ikimasu. = Voy en autobús. で no solo marca el lugar de la acción: también el medio o instrumento.",
+      "えきからうちまであるきます。Eki kara uchi made arukimasu. = Camino desde la estación hasta casa. から = desde · まで = hasta.",
+      "わたしもいきます。Watashi mo ikimasu. = Yo también voy. も toma el lugar de は cuando añades la idea de «también»."
+    ],
+    "qs": [
+      {"id": "particles2-0", "q": "Voy a la escuela: がっこう＿いきます。", "opts": ["へ", "を", "で", "と"], "a": 0, "why": "へ (se lee e) marca la dirección del movimiento."},
+      {"id": "particles2-1", "q": "Voy con un amigo: ともだち＿いきます。", "opts": ["と", "を", "に", "で"], "a": 0, "why": "と indica compañía: tomodachi to ikimasu, voy con un amigo."},
+      {"id": "particles2-2", "q": "Voy en autobús: バス＿いきます。", "opts": ["で", "を", "に", "と"], "a": 0, "why": "Con un medio de transporte usamos で: basu de ikimasu."},
+      {"id": "particles2-3", "q": "¿Cómo se lee la partícula へ en がっこうへ?", "opts": ["e", "he", "ha", "wa"], "a": 0, "why": "Se escribe へ (he), pero como partícula se pronuncia e."},
+      {"id": "particles2-4", "q": "Camino desde la estación hasta casa: えき＿＿うち＿＿あるきます。", "opts": ["から … まで", "まで … から", "に … で", "と … へ"], "a": 0, "why": "から = desde · まで = hasta: eki kara uchi made."},
+      {"id": "particles2-5", "q": "Yo también voy: わたし＿いきます。", "opts": ["も", "は", "を", "で"], "a": 0, "why": "は valdría para «yo voy», pero el «también» pide も: watashi mo ikimasu."},
+      {"id": "particles2-6", "q": "¿Qué marca と en ともだちとべんきょうします?", "opts": ["la compañía: con un amigo", "el lugar del estudio", "el objeto que estudias", "la hora"], "a": 0, "why": "ともだちと = con un amigo. と une a la persona que acompaña."},
+      {"id": "particles2-7", "q": "En にほんへでんしゃでいきます, ¿qué marca で?", "opts": ["el medio: en tren", "el destino", "la compañía", "el tiempo"], "a": 0, "why": "へ marca el destino (Japón) y で el medio (tren)."},
+      {"id": "particles2-8", "q": "¿Qué significa ともだちと (tomodachi to)?", "opts": ["con un amigo", "a un amigo", "un amigo también", "el amigo de"], "a": 0, "why": "と detrás de una persona indica compañía: con ella."}
+    ]
+  },
+  {
+    "id": "questions2",
+    "title": "Preguntar: quién, qué, cuándo y dónde",
+    "desc": "だれ, なに, いつ, どこ y どう con か.",
+    "notes": [
+      "だれですか。Dare desu ka. = ¿Quién es? だれ = quién. Recuerda: か convierte la frase en pregunta.",
+      "なにをたべますか。Nani o tabemasu ka. = ¿Qué comes? なに = qué. Delante de です cambia a なん: これはなんですか = ¿Qué es esto?",
+      "どこにいきますか。Doko ni ikimasu ka. = ¿Adónde vas? どこ = dónde; con に pide un destino.",
+      "いつにほんにいきますか。Itsu Nihon ni ikimasu ka. = ¿Cuándo vas a Japón? いつ = cuándo, y no lleva に.",
+      "どうですか。Dou desu ka. = ¿Qué tal? どう pregunta cómo es o cómo va algo."
+    ],
+    "qs": [
+      {"id": "questions2-0", "q": "¿Quién es?: ＿＿ですか。", "opts": ["だれ", "どこ", "いつ", "なに"], "a": 0, "why": "だれ = quién: dare desu ka."},
+      {"id": "questions2-1", "q": "¿Qué comes?: ＿＿をたべますか。", "opts": ["なに", "だれ", "どこ", "どう"], "a": 0, "why": "なに = qué: nani o tabemasu ka."},
+      {"id": "questions2-2", "q": "¿Adónde vas?: ＿＿にいきますか。", "opts": ["どこ", "いつ", "だれ", "なに"], "a": 0, "why": "どこ = dónde; con に pregunta por el destino."},
+      {"id": "questions2-3", "q": "¿Qué significa どうですか (dou desu ka)?", "opts": ["¿Qué tal?", "¿Quién es?", "¿Dónde está?", "¿Cuándo es?"], "a": 0, "why": "どう pregunta cómo es o cómo va algo: ¿qué tal?"},
+      {"id": "questions2-4", "q": "¿Qué significa これはなんですか (kore wa nan desu ka)?", "opts": ["¿Qué es esto?", "¿Quién es?", "¿Dónde está esto?", "¿Cuándo es?"], "a": 0, "why": "これ = esto y なに se dice なん delante de です."},
+      {"id": "questions2-5", "q": "¿Cuándo vas a Japón?: ＿＿にほんにいきますか。", "opts": ["いつ", "どこ", "どう", "だれ"], "a": 0, "why": "いつ = cuándo: itsu Nihon ni ikimasu ka."},
+      {"id": "questions2-6", "q": "¿Qué significa だれときますか (dare to kimasu ka)?", "opts": ["¿Con quién vienes?", "¿Cuándo vienes?", "¿Qué traes?", "¿Adónde vienes?"], "a": 0, "why": "だれ = quién y と = con: con quién vienes."},
+      {"id": "questions2-7", "q": "えきはどこですか。 (Eki wa doko desu ka.)", "opts": ["¿Dónde está la estación?", "¿Cuándo abre la estación?", "¿Qué es la estación?", "¿Quién está en la estación?"], "a": 0, "why": "どこ = dónde: pregunta por el lugar de la estación."},
+      {"id": "questions2-8", "q": "¿Lleva に la palabra いつ (cuándo)?", "opts": ["No: いついきますか", "Sí, siempre: いつに", "Solo con いきます", "Solo en pasado"], "a": 0, "why": "«Cuándo» en general va sin に; las horas concretas, como しちじ, sí la llevan."}
+    ]
+  }
+]
