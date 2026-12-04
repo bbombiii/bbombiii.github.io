@@ -88,6 +88,12 @@
     { id: 'demo-qr1', lesson_id: 'demo-l-en-1', score: 2, total: 2, created_at: isoDaysAgo(1, 18) },
     { id: 'demo-qr2', lesson_id: 'demo-l-ja-1', score: 1, total: 1, created_at: isoDaysAgo(2, 18) }
   ];
+  /* Datos de ejemplo del Plan solo si la URL lleva #ejemplo (para ver la gráfica con pesos ficticios). */
+  DB.sala_settings = [];
+  if (location.hash.indexOf('ejemplo') !== -1) {
+    DB.sala_settings.push({ key: 'plan_pesos', value: JSON.stringify({ '2026-12-13': 70.8, '2026-12-20': 71.7, '2026-12-27': 72.5, '2027-01-03': 73.6 }) });
+    DB.sala_settings.push({ key: 'plan_hecho', value: JSON.stringify({ '2026-12-07': { e: 1, d: 1 }, '2026-12-09': { e: 1 } }) });
+  }
   DB.resources = [];
   DB.kana_stats = [];
   DB.agenda_hidden = [];

@@ -47,6 +47,7 @@ function css() {
   if (styled) return; styled = true;
   const s = document.createElement('style');
   s.textContent = `
+
 .pl-hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,rgba(124,135,248,.18),rgba(52,211,153,.10));border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:12px}
 .pl-ring{position:relative;width:118px;height:118px;flex:none}
 .pl-ring svg{transform:rotate(-90deg)}
@@ -201,8 +202,7 @@ function pesoCard() {
 }
 
 function view() {
-  return `<header class="top rise"><div class="grow"><h1 class="small-h">Plan</h1><div class="sub">Peso, entreno y comida de la semana</div></div></header>`
-    + hero() + weekStrip() + dayView() + pesoCard()
+  return hero() + weekStrip() + dayView() + pesoCard()
     + `<div class="pl-card rise"><div class="hd"><div class="bub" style="background:#f8717133">🚫</div><div><h3>Reglas rápidas</h3></div></div><div class="pl-rules"><span class="pl-chip">Sin garbanzos</span><span class="pl-chip">Arroz y pasta cada semana</span><span class="pl-chip">Pesarse domingo en ayunas</span><span class="pl-chip">Entreno 45 min</span></div></div>`;
 }
 

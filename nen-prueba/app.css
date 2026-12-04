@@ -1541,3 +1541,4 @@ html body.theme-onepiece::after, html[data-tema] body.theme-onepiece::after{cont
 .logo-mark .lm-kj{font-size:36px;font-weight:800;line-height:1;letter-spacing:.02em}
 #pre-splash b{font-size:140px !important}
 .splash-kanji{font-size:140px !important}
+#sal-sub.subcards{grid-template-columns:repeat(4,1fr);gap:6px}

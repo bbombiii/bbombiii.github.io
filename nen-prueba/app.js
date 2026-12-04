@@ -3067,7 +3067,7 @@ const openSaludModulo = (file, exportName, label, ver) => async function () {
     bindNav();
   }
 };
-const openSalud = () => saludSub === 'plan' ? openSaludModulo('plan.js', 'openPlan', 'plan', 1)() : saludSub === 'comida' ? openSaludModulo('comida.js', 'openComida', 'comida', 21)() : openSaludModulo('deporte.js', 'openDeporte', 'deporte', 32)();
+const openSalud = () => saludSub === 'plan' ? openSaludModulo('plan.js', 'openPlan', 'plan', 2)() : saludSub === 'comida' ? openSaludModulo('comida.js', 'openComida', 'comida', 21)() : openSaludModulo('deporte.js', 'openDeporte', 'deporte', 32)();
 /* Los chips de Salud viven dentro del HTML de los modulos (que re-renderizan por su
    cuenta): delegacion global para no depender de cada re-render. */
 document.addEventListener('click', e => {
