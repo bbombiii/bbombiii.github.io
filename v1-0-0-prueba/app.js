@@ -1,0 +1,923 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const CFG = window.SALA_CONFIG || {};
+const app = document.getElementById('app');
+let sb = null, session = null, tab = 'hoy';
+let cache = { tasks: [], notes: [], topics: [], lessons: [], resources: [], results: [], testAttempts: [] };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const h = html => { app.innerHTML = html; };
+
+/* ---------- Iconos SVG (trazo, estilo consistente) ---------- */
+const IC = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  check:'<path d="M4 12.5 9.5 18 20 6.5"/>',
+  squareCheck:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="m8.5 12.2 2.6 2.6 5-5.4"/>',
+  note:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18Z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M4 7h16"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2"/><path d="M6.5 7 7.5 20a1.6 1.6 0 0 0 1.6 1.5h5.8a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/>',
+  chev:'<path d="m9 5 7 7-7 7"/>',
+  back:'<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="16" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  play:'<path d="M7 4.5v15l12-7.5Z"/>',
+  logout:'<path d="M9 21H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3H9"/><path d="m15 16 4-4-4-4"/><path d="M19 12H9"/>',
+  cap:'<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5 2.5 9Z"/><path d="M6.5 11.5V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.5"/><path d="M21.5 9v5"/>',
+  sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.5 15.5l2.9 2.9M18.4 5.6l-2.9 2.9M8.5 15.5l-2.9 2.9"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/>',
+  link:'<path d="M10 14a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 10a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'
+};
+const HAT = (w,cls) => `<svg class="${cls}" width="${w}" height="${Math.round(w*0.69)}" viewBox="0 0 64 44"><ellipse cx="32" cy="32" rx="30" ry="9" fill="#e6c15c" stroke="#a8812f" stroke-width="2"/><path d="M13 30 Q13 6 32 6 Q51 6 51 30 Q32 22 13 30 Z" fill="#e6c15c" stroke="#a8812f" stroke-width="2"/><path d="M14 27 Q32 19 50 27 L50 31 Q32 23 14 31 Z" fill="#d64545"/></svg>`;
+const LOGPOSE = s => `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#0f1420" stroke="#e6c15c" stroke-width="2.5"/><circle cx="32" cy="32" r="20" fill="none" stroke="#2b3350" stroke-width="1.5"/><circle cx="32" cy="32" r="14" fill="none" stroke="#2b3350" stroke-width="1"/><path d="M32 32 L44 18 L34 34 Z" fill="#d64545"/><path d="M32 32 L20 46 L30 30 Z" fill="#7c87f8"/><circle cx="32" cy="32" r="3" fill="#e6c15c"/><text x="32" y="13" text-anchor="middle" fill="#e6c15c" font-size="8" font-weight="700">N</text></svg>`;
+const ROSETA = s => `<svg class="roseta" width="${s}" height="${s}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#e6c15c" stroke-width="3"/><path d="M32 12 L37 32 L32 52 L27 32 Z" fill="#e6c15c"/><path d="M12 32 L32 27 L52 32 L32 37 Z" fill="#e6c15c" opacity=".7"/></svg>`;
+const ic = (n, s=20, sw=1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+
+const TABS = [['hoy','home','Hoy'],['agenda','calendar','Agenda'],['tareas','squareCheck','Tareas'],['apuntes','note','Apuntes'],['estudios','cap','Estudios'],['tests','target','Tests'],['idiomas','globe','Idiomas']];
+const AREA_DOT = {personal:'area-personal',trabajo:'area-trabajo',estudios:'area-estudios'};
+
+function shell(content) {
+  return `<main>${content}</main><nav class="tabbar">` +
+    TABS.map(([id,icn,label],i) => `<button class="${tab===id?'on':''}" data-tab="${id}"><span class="ic-wrap">${ic(icn)}${(id==='hoy'||id==='idiomas')?HAT(15,'hat-mini'):''}</span>${label}</button>`).join('') + `</nav>`;
+}
+function bindNav() {
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+}
+const header = (title, sub, extra='') =>
+  `<header class="top rise"><div class="grow"><h1 class="small-h">${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div>${extra}</header>`;
+
+async function loadAll() {
+  const [t,n,tp,l,r,res,ta,ks] = await Promise.all([
+    sb.from('tasks').select('*').order('created_at',{ascending:false}),
+    sb.from('notes').select('*').order('updated_at',{ascending:false}),
+    sb.from('topics').select('*').order('ord'),
+    sb.from('lessons').select('*').order('day'),
+    sb.from('resources').select('*').order('ord'),
+    sb.from('quiz_results').select('*'),
+    sb.from('test_attempts').select('*').order('created_at',{ascending:false}),
+    sb.from('kana_stats').select('*'),
+  ]);
+  cache = { tasks:t.data||[], notes:n.data||[], topics:tp.data||[], lessons:l.data||[], resources:r.data||[], results:res.data||[], testAttempts:ta.data||[] };
+  kanaStats = {};
+  (ks.data||[]).forEach(row => { kanaStats[row.kana] = { ok:row.ok, fail:row.fail, last_fail:row.last_fail }; });
+}
+
+const examInfo = () => {
+  const fecha = new Date('2027-01-21T17:00:00+01:00');
+  const dias = Math.ceil((fecha - new Date())/86400000);
+  return { fecha, dias };
+};
+const langProgress = () => {
+  const total = cache.lessons.length;
+  const hechas = cache.lessons.filter(l => cache.results.some(r => r.lesson_id===l.id)).length;
+  return { total, hechas };
+};
+
+/* ---------- Vistas ---------- */
+
+
+/* ---------- Agenda (Google Calendar via RPC proxy en Postgres) ---------- */
+const GCAL_CID = '767769165702-btgifgeq5iirc8gct7mm5r9mmpm978u1.apps.googleusercontent.com';
+const GCAL_SCOPES = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly';
+const oauthUrl = () => {
+  const st = crypto.randomUUID();
+  localStorage.setItem('salaCalState', st);
+  return 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + GCAL_CID +
+    '&redirect_uri=' + encodeURIComponent(location.origin + '/oauth-callback.html') +
+    '&response_type=code&scope=' + encodeURIComponent(GCAL_SCOPES) +
+    '&access_type=offline&prompt=consent&state=' + encodeURIComponent(st);
+};
+let cal = { connected: null, calendars: [], sel: JSON.parse(localStorage.getItem('salaCalSel') || 'null'), weekOff: 0, events: [], busy: false, detail: null, form: null };
+
+async function calApi(action, payload = {}) {
+  const { data, error } = await sb.rpc('calendar_api', { action, payload });
+  if (error) return { error: error.message };
+  if (data && data.error) return data;
+  return (data && data.data !== undefined) ? data.data : data;
+}
+function calMonday(off = 0) { const d = new Date(); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow + off * 7); d.setHours(0,0,0,0); return d; }
+const calDayKey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const DOW = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const evStart = ev => ev.start.dateTime ? new Date(ev.start.dateTime) : new Date(ev.start.date + 'T00:00:00');
+
+async function agendaLoad(withCalendars) {
+  if (cal.busy) return; cal.busy = true;
+  if (withCalendars || cal.connected === null) {
+    const r = await calApi('list_calendars');
+    if (r.error === 'calendar_no_conectado') { cal.connected = false; cal.busy = false; render(); return; }
+    if (r.error) { cal.connected = 'error'; cal.errMsg = r.error; cal.busy = false; render(); return; }
+    cal.connected = true;
+    cal.calendars = (r.items || []).map(c => ({ id: c.id, name: c.summary, color: c.backgroundColor || '#7aa2ff', primary: !!c.primary }));
+    if (!cal.sel) cal.sel = cal.calendars.map(c => c.id);
+    localStorage.setItem('salaCalSel', JSON.stringify(cal.sel));
+  }
+  const m = calMonday(cal.weekOff), e = new Date(m); e.setDate(e.getDate() + 7);
+  const selCals = cal.calendars.filter(c => cal.sel.includes(c.id));
+  const res = await Promise.all(selCals.map(async c => {
+    const r = await calApi('list_events', { calendarId: c.id, timeMin: m.toISOString(), timeMax: e.toISOString() });
+    return (r.items || []).map(ev => ({ ...ev, _cal: c }));
+  }));
+  cal.events = res.flat().sort((a,b) => (a.start.dateTime || a.start.date) > (b.start.dateTime || b.start.date) ? 1 : -1);
+  cal.busy = false; render();
+  if (cal.weekOff === 0) requestAnimationFrame(() => { const t = document.querySelector('.ag-today'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+}
+
+function vAgenda() {
+  if (cal.connected === null) { agendaLoad(true); return header('Agenda', 'Tu Google Calendar') + `<div class="card rise"><div class="sub">Cargando…</div></div>`; }
+  if (cal.connected === 'error') return header('Agenda', 'Tu Google Calendar') +
+    `<div class="card rise"><h3>Error</h3><div class="sub">${esc(cal.errMsg || 'desconocido')}</div>
+     <button class="btn block" id="ag-retry" style="margin-top:12px">Reintentar</button></div>`;
+  if (cal.connected === false) return header('Agenda', 'Tu Google Calendar') +
+    `<div class="card rise"><h3>Conecta tu calendario</h3>
+     <div class="sub">Ve y gestiona los eventos de tus calendarios de Google sin salir de la Sala. Solo tú ves esto.</div>
+     <button class="btn primary block" id="ag-connect" style="margin-top:14px">Conectar Google Calendar</button></div>`;
+
+  const m = calMonday(cal.weekOff);
+  const days = Array.from({length: 7}, (_, i) => { const d = new Date(m); d.setDate(d.getDate() + i); return d; });
+  const range = days[0].toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) + ' - ' + days[6].toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  const chips = cal.calendars.map(c =>
+    `<button class="chip ag-chip ${cal.sel.includes(c.id) ? 'on' : ''}" data-calchip="${esc(c.id)}">
+       <span class="ag-dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</button>`).join('');
+  let out = header('Agenda', range,
+    `<button class="icon-btn" id="ag-new" title="Nuevo evento">${ic('plus')}</button>`);
+  out += `<div class="ag-weeknav rise">
+      <button class="icon-btn" id="ag-prev">${ic('back')}</button>
+      <button class="btn ghost" id="ag-today">Hoy</button>
+      <button class="icon-btn" id="ag-next" style="transform:scaleX(-1)">${ic('back')}</button>
+      <button class="btn ghost" id="ag-disc" style="margin-left:auto">Desconectar</button>
+    </div>`;
+  out += `<div class="chips ag-chips rise">${chips}</div>`;
+  const todayK = calDayKey(new Date());
+  for (const d of days) {
+    const k = calDayKey(d);
+    const evs = cal.events.filter(ev => calDayKey(evStart(ev)) === k);
+    if (!evs.length && k !== todayK) continue;
+    out += `<div class="ag-day rise ${k === todayK ? 'ag-today' : ''}">
+      <div class="ag-dayhead">${DOW[(d.getDay()+6)%7]} <span>${d.getDate()}</span></div>
+      ${evs.length ? evs.map(ev => {
+        const time = ev.start.dateTime
+          ? new Date(ev.start.dateTime).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}) +
+            ' - ' + new Date(ev.end.dateTime).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})
+          : 'Todo el día';
+        return `<button class="ag-ev" data-ev="${esc(ev._cal.id)}|${esc(ev.id)}">
+          <span class="ag-dot" style="background:${esc(ev._cal.color)}"></span>
+          <span class="ag-ev-main"><b>${esc(ev.summary || '(sin título)')}</b><small>${time} · ${esc(ev._cal.name)}</small></span>
+          ${ic('chev', 16)}</button>`;
+      }).join('') : '<div class="sub" style="padding:2px 4px 8px">Sin eventos</div>'}
+    </div>`;
+  }
+  if (cal.detail) out += vAgendaDetail();
+  if (cal.form) out += vAgendaForm();
+  out += `<div class="ag-privacy"><a href="/privacy.html">Privacidad</a></div>`;
+  return out;
+}
+
+function vAgendaDetail() {
+  const ev = cal.detail;
+  const when = ev.start.dateTime
+    ? evStart(ev).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}) + ', ' +
+      new Date(ev.start.dateTime).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}) + ' - ' +
+      new Date(ev.end.dateTime).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})
+    : evStart(ev).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}) + ' (todo el día)';
+  return `<div class="ag-overlay" id="ag-overlay"><div class="card ag-panel rise">
+    <h3>${esc(ev.summary || '(sin título)')}</h3>
+    <div class="sub">${when}</div>
+    <div class="sub" style="margin-top:4px"><span class="ag-dot" style="background:${esc(ev._cal.color)}"></span> ${esc(ev._cal.name)}</div>
+    ${ev.location ? `<div class="sub" style="margin-top:4px">${esc(ev.location)}</div>` : ''}
+    ${ev.description ? `<div class="ag-desc">${esc(ev.description)}</div>` : ''}
+    <div class="ag-actions">
+      <button class="btn" id="ag-edit">Editar</button>
+      <button class="btn ghost" id="ag-close">Cerrar</button>
+    </div></div></div>`;
+}
+
+function vAgendaForm() {
+  const f = cal.form;
+  const opts = cal.calendars.map(c => `<option value="${esc(c.id)}" ${c.id===f.calendarId?'selected':''}>${esc(c.name)}</option>`).join('');
+  return `<div class="ag-overlay" id="ag-overlay"><div class="card ag-panel rise">
+    <h3>${f.id ? 'Editar evento' : 'Nuevo evento'}</h3>
+    <input class="inp" id="agf-title" placeholder="Título" value="${esc(f.summary || '')}">
+    <select class="inp" id="agf-cal">${opts}</select>
+    <input class="inp" id="agf-date" type="date" value="${esc(f.date)}">
+    <label class="ag-allday"><input type="checkbox" id="agf-allday" ${f.allDay ? 'checked' : ''}> Todo el día</label>
+    <div class="ag-times ${f.allDay ? 'ag-hidden' : ''}" id="agf-times">
+      <input class="inp" id="agf-start" type="time" value="${esc(f.start || '09:00')}">
+      <input class="inp" id="agf-end" type="time" value="${esc(f.end || '10:00')}">
+    </div>
+    <textarea class="inp" id="agf-desc" placeholder="Descripción (opcional)">${esc(f.description || '')}</textarea>
+    <div class="ag-actions">
+      <button class="btn primary" id="ag-save">${f.id ? 'Guardar cambios' : 'Crear evento'}</button>
+      <button class="btn ghost" id="ag-close">Cancelar</button>
+    </div></div></div>`;
+}
+
+function bindAgenda() {
+  const retry = document.getElementById('ag-retry');
+  if (retry) retry.onclick = () => { cal.connected = null; render(); };
+  const conn = document.getElementById('ag-connect');
+  if (conn) conn.onclick = () => { location.href = oauthUrl(); };
+  app.querySelectorAll('[data-calchip]').forEach(b => b.onclick = () => {
+    const id = b.dataset.calchip;
+    cal.sel = cal.sel.includes(id) ? cal.sel.filter(x => x !== id) : [...cal.sel, id];
+    if (!cal.sel.length) cal.sel = [id];
+    localStorage.setItem('salaCalSel', JSON.stringify(cal.sel));
+    agendaLoad(false);
+  });
+  const prev = document.getElementById('ag-prev'), next = document.getElementById('ag-next'), today = document.getElementById('ag-today');
+  if (prev) prev.onclick = () => { cal.weekOff--; agendaLoad(false); };
+  if (next) next.onclick = () => { cal.weekOff++; agendaLoad(false); };
+  if (today) today.onclick = () => { cal.weekOff = 0; agendaLoad(false); };
+  const disc = document.getElementById('ag-disc');
+  if (disc) disc.onclick = async () => {
+    if (!confirm('¿Desconectar Google Calendar? Se borrará el token guardado y la Sala dejará de acceder a tu calendario. Tus eventos no se tocan.')) return;
+    const r = await calApi('disconnect');
+    if (r && r.error) { alert('Error: ' + r.error); return; }
+    cal.connected = false; cal.calendars = []; cal.sel = null; cal.events = []; cal.weekOff = 0;
+    localStorage.removeItem('salaCalSel');
+    render();
+  };
+  const nw = document.getElementById('ag-new');
+  if (nw) nw.onclick = () => {
+    cal.detail = null;
+    cal.form = { id: null, summary: '', calendarId: (cal.calendars.find(c=>c.primary)||cal.calendars[0]||{}).id,
+      date: calDayKey(new Date()), start: '09:00', end: '10:00', allDay: false, description: '' };
+    render();
+  };
+  app.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => {
+    const [cid, eid] = b.dataset.ev.split('|');
+    cal.detail = cal.events.find(ev => ev.id === eid && ev._cal.id === cid) || null;
+    cal.form = null; render();
+  });
+  const close = document.getElementById('ag-close');
+  if (close) close.onclick = () => { cal.detail = null; cal.form = null; render(); };
+  const ov = document.getElementById('ag-overlay');
+  if (ov) ov.onclick = e => { if (e.target === ov) { cal.detail = null; cal.form = null; render(); } };
+  const allday = document.getElementById('agf-allday');
+  if (allday) allday.onchange = () => document.getElementById('agf-times').classList.toggle('ag-hidden', allday.checked);
+  const edit = document.getElementById('ag-edit');
+  if (edit) edit.onclick = () => {
+    const ev = cal.detail;
+    cal.form = { id: ev.id, calendarId: ev._cal.id, summary: ev.summary || '',
+      date: calDayKey(evStart(ev)),
+      start: ev.start.dateTime ? new Date(ev.start.dateTime).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',hour12:false}) : '09:00',
+      end: ev.end.dateTime ? new Date(ev.end.dateTime).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',hour12:false}) : '10:00',
+      allDay: !ev.start.dateTime, description: ev.description || '' };
+    cal.detail = null; render();
+  };
+  const save = document.getElementById('ag-save');
+  if (save) save.onclick = async () => {
+    const summary = document.getElementById('agf-title').value.trim();
+    if (!summary) { document.getElementById('agf-title').focus(); return; }
+    const calendarId = document.getElementById('agf-cal').value;
+    const date = document.getElementById('agf-date').value;
+    const ad = document.getElementById('agf-allday').checked;
+    const description = document.getElementById('agf-desc').value.trim();
+    const event = { summary };
+    if (description) event.description = description;
+    if (ad) {
+      const endD = new Date(date + 'T00:00:00'); endD.setDate(endD.getDate() + 1);
+      event.start = { date }; event.end = { date: calDayKey(endD) };
+    } else {
+      event.start = { dateTime: date + 'T' + document.getElementById('agf-start').value + ':00', timeZone: 'Europe/Madrid' };
+      event.end = { dateTime: date + 'T' + document.getElementById('agf-end').value + ':00', timeZone: 'Europe/Madrid' };
+    }
+    save.disabled = true; save.textContent = 'Guardando…';
+    const f = cal.form;
+    const r = f.id
+      ? await calApi('update_event', { calendarId, eventId: f.id, event })
+      : await calApi('create_event', { calendarId, event });
+    if (r && r.error) { save.disabled = false; save.textContent = f.id ? 'Guardar cambios' : 'Crear evento'; alert('Error: ' + r.error); return; }
+    cal.form = null; agendaLoad(false);
+  };
+}
+
+/* ---------- Kana (práctica de hiragana con registro de fallos) ---------- */
+const KANA_GROUPS = [
+  {id:'v', name:'Vocales', items:[['あ','a'],['い','i'],['う','u'],['え','e'],['お','o']]},
+  {id:'k', name:'か K', items:[['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko']]},
+  {id:'s', name:'さ S', items:[['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so']]},
+  {id:'t', name:'た T', items:[['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to']]},
+  {id:'n', name:'な N', items:[['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no']]},
+  {id:'h', name:'は H', items:[['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho']]},
+  {id:'m', name:'ま M', items:[['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo']]},
+  {id:'y', name:'や Y', items:[['や','ya'],['ゆ','yu'],['よ','yo']]},
+  {id:'r', name:'ら R', items:[['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro']]},
+  {id:'w', name:'わ W', items:[['わ','wa'],['を','wo'],['ん','n']]},
+  {id:'d', name:'Dakuten がざだばぱ', items:[['が','ga'],['ぎ','gi'],['ぐ','gu'],['げ','ge'],['ご','go'],['ざ','za'],['じ','ji'],['ず','zu'],['ぜ','ze'],['ぞ','zo'],['だ','da'],['で','de'],['ど','do'],['ば','ba'],['び','bi'],['ぶ','bu'],['べ','be'],['ぼ','bo'],['ぱ','pa'],['ぴ','pi'],['ぷ','pu'],['ぺ','pe'],['ぽ','po']]},
+  {id:'c', name:'Combos きゃしゃちゃ', items:[['きゃ','kya'],['きゅ','kyu'],['きょ','kyo'],['しゃ','sha'],['しゅ','shu'],['しょ','sho'],['ちゃ','cha'],['ちゅ','chu'],['ちょ','cho'],['にゃ','nya'],['にゅ','nyu'],['にょ','nyo'],['ひゃ','hya'],['ひゅ','hyu'],['ひょ','hyo'],['みゃ','mya'],['みゅ','myu'],['みょ','myo'],['りゃ','rya'],['りゅ','ryu'],['りょ','ryo'],['ぎゃ','gya'],['ぎゅ','gyu'],['ぎょ','gyo'],['じゃ','ja'],['じゅ','ju'],['じょ','jo'],['びゃ','bya'],['びゅ','byu'],['びょ','byo'],['ぴゃ','pya'],['ぴゅ','pyu'],['ぴょ','pyo']]}
+];
+const KANA_READ = {}; KANA_GROUPS.forEach(g => g.items.forEach(([k,r]) => KANA_READ[k] = r));
+const KANA_ALIAS = { si:'shi', ti:'chi', tu:'tsu', hu:'fu', zi:'ji', di:'ji', du:'zu', o:'wo' };
+let kanaStats = {};
+let kz = null;
+const kzShuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+function kanaHit(k, okAns) {
+  const cur = kanaStats[k] || { ok:0, fail:0, last_fail:null };
+  const row = { kana:k, ok:cur.ok+(okAns?1:0), fail:cur.fail+(okAns?0:1),
+    last_fail: okAns ? cur.last_fail : new Date().toISOString(), updated_at:new Date().toISOString() };
+  kanaStats[k] = { ok:row.ok, fail:row.fail, last_fail:row.last_fail };
+  sb.from('kana_stats').upsert(row).then(()=>{});
+}
+
+function openKana() {
+  let sel = null;
+  try { sel = JSON.parse(localStorage.getItem('salaKanaSel')||'null'); } catch(e) {}
+  kz = { phase:'setup', sel: (sel && sel.length ? sel : KANA_GROUPS.filter(g=>g.id!=='d'&&g.id!=='c').map(g=>g.id)),
+         deck:[], pos:0, total:0, cleared:0, firstTryOk:0, wrongs:[], fb:null };
+  renderKana();
+}
+function renderKana() {
+  h(shell(vKana())); bindNav(); bindKana();
+  app.querySelector('[data-back]').onclick = () => { tab='idiomas'; render(); };
+}
+
+function vKana() {
+  const head = `<header class="top rise"><button class="icon-btn" data-back>${ic('back',18)}</button>
+    <div class="grow"><h1 class="small-h">Práctica de kana</h1><div class="sub">Hiragana · escribe la lectura en romaji</div></div></header>`;
+  if (kz.phase === 'setup') {
+    const total = KANA_GROUPS.filter(g => kz.sel.includes(g.id)).reduce((n,g) => n + g.items.length, 0);
+    const fails = Object.entries(kanaStats).filter(([k,s]) => s.fail > 0)
+      .sort((a,b) => b[1].fail - a[1].fail || new Date(b[1].last_fail||0) - new Date(a[1].last_fail||0)).slice(0,8);
+    return head + `
+    <div class="card rise"><b>Elige qué practicar</b>
+      <div class="chips" style="margin-top:12px;flex-wrap:wrap">${KANA_GROUPS.map(g => `<div class="chip ${kz.sel.includes(g.id)?'on':''}" data-kg="${g.id}">${esc(g.name)}</div>`).join('')}</div>
+      <button class="btn primary block" id="kz-start" style="margin-top:16px" ${total?'':'disabled'}>Empezar · ${total} kana</button>
+    </div>
+    ${fails.length ? `<div class="sec rise"><h2>Dónde fallas</h2></div>
+    <div class="card rise">${fails.map(([k,s]) => `<div class="kz-failrow"><span class="kz-k">${k}</span><span class="grow mut">${esc(KANA_READ[k]||'')}</span><span class="pill no">${s.fail}✗</span></div>`).join('')}</div>` : ''}`;
+  }
+  if (kz.phase === 'quiz') {
+    const item = kz.deck[kz.pos];
+    return head + `
+    <div class="card rise">
+      <div class="mut small">${kz.cleared}/${kz.total} · a la primera ${kz.firstTryOk}</div>
+      <div class="bar" style="margin-top:8px"><i style="width:${kz.total?Math.round(kz.cleared/kz.total*100):0}%"></i></div>
+      <div class="kz-big">${item[0]}</div>
+      ${kz.fb
+        ? `<div class="kz-fb ${kz.fb.ok?'ok':'no'}">${kz.fb.ok?'✓ Correcto':'✗ Era <b>'+esc(item[1])+'</b>'}</div>
+           <button class="btn primary block" id="kz-next">Siguiente</button>`
+        : `<input class="inp kz-inp" id="kz-ans" placeholder="romaji…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+           <button class="btn primary block" id="kz-check" style="margin-top:12px">Comprobar</button>`}
+    </div>`;
+  }
+  const uniq = [];
+  kz.wrongs.forEach(it => { if (!uniq.some(u => u[0]===it[0])) uniq.push(it); });
+  return head + `
+  <div class="card rise" style="text-align:center">
+    <div class="kz-score">${kz.firstTryOk}/${kz.total}</div>
+    <div class="mut">aciertos a la primera</div>
+  </div>
+  ${uniq.length ? `<div class="sec rise"><h2>Fallados en esta ronda</h2></div>
+  <div class="card rise">${uniq.map(([k,r]) => `<div class="kz-failrow"><span class="kz-k">${k}</span><span class="grow mut">${esc(r)}</span></div>`).join('')}</div>
+  <button class="btn primary block" id="kz-retry" style="margin-top:12px">Repetir fallados (${uniq.length})</button>`
+  : `<div class="card rise" style="text-align:center"><b>Sin fallos. Muy bien.</b></div>`}
+  <button class="btn ghost block" id="kz-again" style="margin-top:10px">Elegir kana</button>`;
+}
+
+function bindKana() {
+  app.querySelectorAll('[data-kg]').forEach(c => c.onclick = () => {
+    const id = c.dataset.kg;
+    kz.sel = kz.sel.includes(id) ? kz.sel.filter(x => x!==id) : [...kz.sel, id];
+    localStorage.setItem('salaKanaSel', JSON.stringify(kz.sel));
+    renderKana();
+  });
+  const start = document.getElementById('kz-start');
+  if (start) start.onclick = () => {
+    const items = KANA_GROUPS.filter(g => kz.sel.includes(g.id)).flatMap(g => g.items);
+    if (!items.length) return;
+    kz.deck = kzShuffle(items.map(it => [...it]));
+    kz.pos = 0; kz.total = kz.deck.length; kz.cleared = 0; kz.firstTryOk = 0; kz.wrongs = []; kz.fb = null;
+    kz.phase = 'quiz'; renderKana();
+  };
+  const check = document.getElementById('kz-check');
+  const ans = document.getElementById('kz-ans');
+  if (ans) { ans.focus(); ans.onkeydown = e => { if (e.key==='Enter' && check) check.click(); }; }
+  if (check) check.onclick = () => {
+    const item = kz.deck[kz.pos];
+    const a = (ans.value||'').trim().toLowerCase();
+    if (!a) { ans.focus(); return; }
+    const ok = a === item[1] || KANA_ALIAS[a] === item[1];
+    if (!item._t) { item._t = true; if (ok) kz.firstTryOk++; else kz.wrongs.push(item); }
+    kanaHit(item[0], ok);
+    if (ok) kz.cleared++; else kz.deck.push(item);
+    kz.fb = { ok }; renderKana();
+  };
+  const next = document.getElementById('kz-next');
+  if (next) { next.focus(); next.onkeydown = e => { if (e.key==='Enter') next.click(); }; next.onclick = () => {
+    kz.pos++; kz.fb = null;
+    kz.phase = kz.pos >= kz.deck.length ? 'results' : 'quiz';
+    renderKana();
+  }; }
+  const retry = document.getElementById('kz-retry');
+  if (retry) retry.onclick = () => {
+    const uniq = [];
+    kz.wrongs.forEach(it => { if (!uniq.some(u => u[0]===it[0])) uniq.push(it); });
+    kz.deck = kzShuffle(uniq.map(it => [it[0], it[1]]));
+    kz.pos = 0; kz.total = kz.deck.length; kz.cleared = 0; kz.firstTryOk = 0; kz.wrongs = []; kz.fb = null;
+    kz.phase = 'quiz'; renderKana();
+  };
+  const again = document.getElementById('kz-again');
+  if (again) again.onclick = () => { kz.phase = 'setup'; renderKana(); };
+}
+
+function vHoy() {
+  const pend = cache.tasks.filter(t=>!t.done).slice(0,3);
+  const nextLesson = cache.lessons.find(l => !cache.results.some(r => r.lesson_id===l.id));
+  const ex = examInfo();
+  const lp = langProgress();
+  const notas = cache.notes.slice(0,2);
+  const fechaStr = new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+
+  return `
+  <header class="top rise" style="animation-delay:.02s">
+    <div class="grow"><div class="date-cap">${fechaStr}</div><h1>Hola, Samuel 👋</h1></div>
+    <button class="icon-btn hat-host" id="btn-out" title="Cerrar sesión">${ic('logout',18)}${HAT(24,'hat-mini')}</button>
+  </header>
+  <div class="ship-space" aria-hidden="true"></div>
+
+  ${nextLesson ? `
+  <div class="hero rise" style="animation-delay:.06s" data-go="idiomas">
+    <span class="glyph">${nextLesson.lang==='ja'?'あ':'Aa'}</span>
+    <span class="logpose">${LOGPOSE(54)}</span>
+    <div class="kicker">Toca estudiar</div>
+    <h3>${esc(nextLesson.title)}</h3>
+    <div class="meta">${ic('clock',14)} Unos 10 min · ${nextLesson.lang==='ja'?'Japonés':'Inglés'}</div>
+  </div>` : `
+  <div class="hero done rise" style="animation-delay:.06s" data-go="idiomas">
+    <span class="glyph">✓</span>
+    <div class="kicker">Idiomas</div>
+    <h3>Todo al día</h3>
+    <div class="meta">Has completado todas las sesiones</div>
+  </div>`}
+
+  <div class="tiles rise" style="animation-delay:.12s; margin-top:12px">
+    <div class="tile">
+      <div class="lab">${LOGPOSE(15)} Log Pose · Exámenes</div>
+      <div class="big">${ex.dias} <small>días</small></div>
+      <div class="bar"><i class="warn" style="width:${Math.max(4,Math.min(100,100-ex.dias/2))}%"></i></div>
+    </div>
+    <div class="tile">
+      <div class="lab"><span class="hat-host">${ic('globe',14)}${HAT(13,'hat-tile')}</span> Sesiones idiomas</div>
+      <div class="big">${lp.hechas}<small>/${lp.total}</small></div>
+      <div class="bar"><i style="width:${lp.total?Math.round(lp.hechas/lp.total*100):0}%"></i></div>
+    </div>
+  </div>
+
+  <div class="sec rise" style="animation-delay:.18s"><h2>${ROSETA(16)} Tareas pendientes</h2><button class="link" data-go="tareas">Ver todas</button></div>
+  <div class="rise" style="animation-delay:.22s">
+  ${pend.length ? pend.map(t=>`
+    <div class="card task clickable"><button class="chk" data-task="${t.id}">${ic('check',14,3)}</button>
+      <span class="area-dot ${AREA_DOT[t.area]||'area-personal'}"></span>
+      <div class="grow txt">${esc(t.title)}</div></div>`).join('')
+    : `<div class="empty">${ic('sparkle',26)}<div>Nada pendiente. Disfruta del día.</div></div>`}
+  </div>
+
+  <div class="sec rise" style="animation-delay:.26s"><h2>${ROSETA(16)} Apuntes recientes</h2><button class="link" data-go="apuntes">Todos</button></div>
+  <div class="rise" style="animation-delay:.3s">
+  ${notas.length ? notas.map(n=>`
+    <div class="card note-card clickable" data-note="${n.id}"><b>${esc(n.title)||'Sin título'}</b>
+      <div class="prev">${(esc(n.body)||'').slice(0,110)}</div>
+      <div class="foot">${new Date(n.updated_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${n.tags?` · <span class="tag">${esc(n.tags)}</span>`:''}</div></div>`).join('')
+    : `<div class="empty">${ic('note',26)}<div>Sin apuntes todavía. Empieza uno desde Apuntes.</div></div>`}
+  </div>
+  <div class="ag-privacy rise" style="animation-delay:.34s"><a href="/privacy.html">Privacidad</a></div>`;
+}
+
+function vTareas() {
+  const areas = ['personal','trabajo','estudios'];
+  const nPend = cache.tasks.filter(t=>!t.done).length;
+  return `${header('Tareas',`${nPend} pendiente${nPend===1?'':'s'} · lo del trabajo en equipo va en la otra Sala`)}
+  <div class="add-box rise" style="animation-delay:.05s">
+    <input id="nt-title" placeholder="Nueva tarea...">
+    <div class="chips" id="nt-chips">${areas.map((a,i)=>`<div class="chip ${i===0?'on':''}" data-area="${a}">${a[0].toUpperCase()+a.slice(1)}</div>`).join('')}</div>
+    <button class="btn primary block" id="nt-add">${ic('plus',17,2.2)} Añadir tarea</button>
+  </div>
+  ${areas.map((a,ai)=>{
+    const list = cache.tasks.filter(t=>t.area===a);
+    if(!list.length) return '';
+    return `<div class="sec rise" style="animation-delay:${.1+ai*.05}s"><h2><span class="area-dot ${AREA_DOT[a]}"></span>${a[0].toUpperCase()+a.slice(1)}</h2><span class="count">${list.filter(t=>!t.done).length}</span></div>` +
+      list.map((t,i)=>`
+      <div class="card task rise" style="animation-delay:${.12+ai*.05+i*.03}s"><button class="chk ${t.done?'done':''}" data-task="${t.id}">${ic('check',14,3)}</button>
+      <div class="grow txt ${t.done?'done':''}">${esc(t.title)}</div>
+      <button class="icon-btn" data-del-task="${t.id}" title="Borrar">${ic('trash',16)}</button></div>`).join('');
+  }).join('') || `<div class="empty rise" style="animation-delay:.1s">${ic('squareCheck',26)}<div>Sin tareas todavía. Añade la primera arriba.</div></div>`}`;
+}
+
+function vApuntes() {
+  return `${header('Apuntes','Helena los lee para hacerte resúmenes y recomendarte contenido')}
+  <button class="btn primary block rise" style="animation-delay:.05s" id="note-new">${ic('plus',17,2.2)} Apunte nuevo</button>
+  <div class="mt"></div>
+  ${cache.notes.map((n,i)=>`
+    <div class="card note-card clickable rise" style="animation-delay:${.08+i*.04}s" data-note="${n.id}"><b>${esc(n.title)||'Sin título'}</b>
+    <div class="prev">${(esc(n.body)||'').slice(0,140)}</div>
+    <div class="foot">${new Date(n.updated_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${n.tags?` · <span class="tag">${esc(n.tags)}</span>`:''}</div></div>`).join('')
+    || `<div class="empty rise" style="animation-delay:.08s">${ic('note',26)}<div>Todavía no hay apuntes. El primero cuesta, luego fluye.</div></div>`}`;
+}
+
+function vApunte(n) {
+  return `<header class="top rise"><button class="icon-btn" data-back>${ic('back',18)}</button><div class="grow"><h1 class="small-h">${n.id?'Editar apunte':'Apunte nuevo'}</h1></div></header>
+  <div class="card rise" style="animation-delay:.05s">
+    <label>Título</label><input id="ed-title" value="${esc(n.title||'')}" placeholder="¿De qué va?">
+    <label>Etiquetas</label><input id="ed-tags" value="${esc(n.tags||'')}" placeholder="smr, japonés, inglés, trabajo...">
+    <label>Contenido</label><textarea id="ed-body" placeholder="Escribe aquí...">${esc(n.body||'')}</textarea>
+    <div class="row mt"><button class="btn primary grow" id="ed-save">Guardar</button>
+    ${n.id ? `<button class="icon-btn" id="ed-del" title="Borrar">${ic('trash',17)}</button>` : ''}</div>
+  </div>`;
+}
+
+function vEstudios() {
+  const mods = [...new Set(cache.topics.map(t=>t.module))];
+  const ex = examInfo();
+  return `${header('Estudios','SMR en Ilerna. Marca lo que vayas dominando.')}
+  <div class="card rise" style="animation-delay:.05s">
+    <div class="row"><span class="link-ic">${ic('cap',20)}</span>
+    <div class="grow"><b>Exámenes finales</b><div class="mut small">Jueves 21 enero 2027 · sede Madrid</div></div>
+    <span class="pill warn">${ex.dias} días</span></div>
+    <div class="mut small mt">MP04 17:00 · MP07 18:15 · MP14 19:30</div>
+  </div>
+  ${mods.map((m,mi)=>{
+    const ts = cache.topics.filter(t=>t.module===m);
+    const done = ts.filter(t=>t.done).length;
+    const pct = ts.length?Math.round(done/ts.length*100):0;
+    return `<div class="mod-head rise" style="animation-delay:${.08+mi*.05}s"><h2>${esc(m)}</h2><span class="pill ${done===ts.length?'ok':'acc'}">${done}/${ts.length}</span></div>
+    <div class="bar rise" style="animation-delay:${.09+mi*.05}s;margin:-4px 0 10px"><i class="${done===ts.length?'ok':''}" style="width:${pct}%"></i></div>` +
+      ts.map((t,i)=>`<div class="card task rise" style="animation-delay:${.1+mi*.05+i*.03}s"><button class="chk ${t.done?'done':''}" data-topic="${t.id}">${ic('check',14,3)}</button>
+      <div class="grow txt ${t.done?'done':''}">${esc(t.title)}</div>
+      ${t.url?`<a class="icon-btn" href="${esc(t.url)}" target="_blank" rel="noopener" title="Abrir">${ic('link',16)}</a>`:''}</div>`).join('');
+  }).join('')}
+  <div class="sec rise" style="animation-delay:.2s"><h2>Recursos</h2></div>
+  ${cache.resources.filter(r=>r.section==='estudios').map((r,i)=>`
+    <a class="card link-row clickable rise" style="animation-delay:${.22+i*.04}s" href="${esc(r.url)}" target="_blank" rel="noopener">
+    <span class="link-ic">${ic('link',18)}</span><span class="grow"><b>${esc(r.title)}</b><span>${esc(r.note||'')}</span></span>${ic('chev',16)}</a>`).join('')
+    || '<div class="empty">Helena añadirá recursos aquí.</div>'}`;
+}
+
+function vIdiomas() {
+  const lp = langProgress();
+  return `${header('Idiomas','Japonés e inglés en sesiones cortas. Plan completo en Recursos.')}
+  <div class="card rise" style="animation-delay:.05s">
+    <div class="row"><span class="link-ic">${ic('target',20)}</span>
+    <div class="grow"><b>Progreso del plan</b><div class="mut small">${lp.hechas} de ${lp.total} sesiones completadas</div></div></div>
+    <div class="bar"><i style="width:${lp.total?Math.round(lp.hechas/lp.total*100):0}%"></i></div>
+  </div>
+  <div class="card clickable rise" style="animation-delay:.07s" data-kana><div class="lesson-row">
+    <span class="lang-badge ja">あ</span>
+    <div class="grow"><b>Práctica de kana</b><div class="meta">Hiragana · lectura en romaji, con registro de fallos</div></div>
+    ${ic('chev',16)}</div></div>
+  ${cache.lessons.map((l,i)=>{
+    const res = cache.results.find(r=>r.lesson_id===l.id);
+    return `<div class="card clickable rise" style="animation-delay:${.08+i*.04}s" data-lesson="${l.id}"><div class="lesson-row">
+    <span class="lang-badge ${l.lang==='ja'?'ja':'en'}">${l.lang==='ja'?'あ':'EN'}</span>
+    <div class="grow"><b>${esc(l.title)}</b><div class="meta">${l.lang==='ja'?'Japonés':'Inglés'} · sesión ${l.day}</div></div>
+    ${res?`<span class="pill ok">${res.score}/${res.total}</span>`:'<span class="pill">pendiente</span>'}</div></div>`;
+  }).join('') || '<div class="empty">Helena está preparando las sesiones.</div>'}
+  <div class="sec rise" style="animation-delay:.2s"><h2>Recursos</h2></div>
+  ${cache.resources.filter(r=>r.section==='idiomas').map((r,i)=>`
+    <a class="card link-row clickable rise" style="animation-delay:${.22+i*.04}s" href="${esc(r.url)}" target="_blank" rel="noopener">
+    <span class="link-ic">${ic(r.url.includes('youtube')?'video':'link',18)}</span><span class="grow"><b>${esc(r.title)}</b><span>${esc(r.note||'')}</span></span>${ic('chev',16)}</a>`).join('')}`;
+}
+
+function vLesson(l) {
+  const res = cache.results.find(r=>r.lesson_id===l.id);
+  const quiz = l.quiz || [];
+  return `<header class="top rise"><button class="icon-btn" data-back>${ic('back',18)}</button>
+    <div class="grow"><h1 class="small-h">${esc(l.title)}</h1><div class="sub">${l.lang==='ja'?'Japonés':'Inglés'} · sesión ${l.day}</div></div></header>
+  <div class="card lesson-body rise" style="animation-delay:.05s">${l.body||''}</div>
+  ${l.video_url?`<a class="card link-row clickable rise" style="animation-delay:.08s" href="${esc(l.video_url)}" target="_blank" rel="noopener"><span class="link-ic">${ic('video',18)}</span><span class="grow"><b>Vídeo de la sesión</b><span>YouTube</span></span>${ic('chev',16)}</a>`:''}
+  ${quiz.length?`<div class="sec rise" style="animation-delay:.1s"><h2>Mini-test</h2><span class="count">${quiz.length} preguntas</span></div><div id="quiz">${quiz.map((q,i)=>`
+    <div class="card rise" style="animation-delay:${.12+i*.04}s" data-q="${i}"><b>${esc(q.q)}</b><div class="mt">
+    ${q.opts.map((o,j)=>`<button class="quiz-opt" data-opt="${j}">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+    <button class="btn primary block" id="quiz-send">Corregir</button></div>
+    <div id="quiz-out"></div>`:''}
+  ${res?`<div class="card mt rise"><div class="row"><span class="link-ic" style="color:var(--ok)">${ic('check',20)}</span><div class="grow"><b>Ya la completaste: ${res.score}/${res.total}</b></div></div></div>`:''}`;
+}
+
+/* ---------- Tests SMR ---------- */
+const BANKS = [
+  ...[1,2,3,4,5,6].map(i => ({bank:`SOR RA${i}`, subject:'SOR'})),
+  ...[1,2,3,4,5,6,7,8].map(i => ({bank:`Servicios RA${i}`, subject:'Servicios', comp:i===7})),
+  ...[1,2,3,4,5].map(i => ({bank:`IPE II RA${i}`, subject:'IPE II'})),
+];
+const bankBadge = s => s==='Servicios' ? 'SRV' : s==='IPE II' ? 'IPE' : 'SOR';
+const bankStats = bank => {
+  const l = cache.testAttempts.filter(a => a.bank===bank);
+  return l.length ? { n:l.length, best:Math.max(...l.map(a=>Math.round(100*a.score/a.total))), last:l[0] } : null;
+};
+
+function vTests() {
+  const subs = [...new Set(BANKS.map(b=>b.subject))];
+  return `${header('Tests','Bancos SMR de tus PDF: un test de 100 por tema, con corrección al momento')}
+  ${subs.map((s,si) => `<div class="mod-head rise" style="animation-delay:${.05+si*.06}s"><h2>${esc(s)}</h2><span class="count">${BANKS.filter(b=>b.subject===s).length} temas</span></div>` +
+    BANKS.filter(b=>b.subject===s).map((b,i) => {
+      const st = bankStats(b.bank);
+      return `<div class="card clickable rise" style="animation-delay:${.08+si*.06+i*.03}s" data-bank="${esc(b.bank)}"><div class="lesson-row">
+      <span class="lang-badge ${b.subject==='SOR'?'en':'ja'}">${bankBadge(b.subject)}</span>
+      <div class="grow"><b>${esc(b.bank)}</b>${b.comp?' <span class="pill warn">Complementario</span>':''}
+      <div class="meta">${st ? `${st.n} intento${st.n===1?'':'s'} · mejor nota ${st.best}%` : 'Sin intentos todavía'}</div></div>
+      ${ic('chev',16)}</div></div>`;
+    }).join('')).join('')}
+  <div class="mut small center mt">Las preguntas y respuestas vienen de tus PDF de estudio (bancos por RA), tal cual.</div>`;
+}
+
+function vTestBank(b) {
+  const ats = cache.testAttempts.filter(a=>a.bank===b.bank);
+  const st = bankStats(b.bank);
+  const last = st ? st.last : null;
+  const fails = last ? last.total - last.score : 0;
+  return `<header class="top rise"><button class="icon-btn" data-back>${ic('back',18)}</button>
+  <div class="grow"><h1 class="small-h">${esc(b.bank)}</h1>
+  <div class="sub">${esc(b.subject)} · 100 preguntas${b.comp?' · banco complementario':''}</div></div></header>
+  <div class="ship-space" aria-hidden="true"></div>
+  <div class="tiles rise" style="animation-delay:.05s">
+    <div class="tile"><div class="lab">${ic('target',14)} Intentos</div><div class="big">${st?st.n:0}</div></div>
+    <div class="tile"><div class="lab">${ic('check',14)} Mejor nota</div><div class="big">${st?st.best+'<small>%</small>':'—'}</div></div>
+  </div>
+  ${st ? `<div class="wanted rise" style="animation-delay:.07s">
+    ${HAT(44,'w-hat')}
+    <div style="height:22px"></div>
+    <div class="w-title">WANTED</div>
+    <div class="w-sub">MEJOR MARCA</div>
+    <div class="w-score">${st.best}%</div>
+    <div class="w-label">${esc(b.bank)} · tu mejor marca hasta ahora</div>
+  </div>` : ''}
+  <button class="btn primary block rise" style="animation-delay:.08s" id="bt-start">${ic('play',17,2)} Empezar test de 100</button>
+  ${fails>0 ? `<button class="btn block rise" style="animation-delay:.11s" id="bt-failed">${ic('sparkle',17,1.8)} Repasar las ${fails} falladas del último intento</button>` : ''}
+  <div class="sec rise" style="animation-delay:.14s"><h2>Historial</h2><span class="count">${ats.length}</span></div>
+  ${ats.length ? ats.slice(0,10).map((a,i)=>{
+      const pct = Math.round(100*a.score/a.total);
+      return `<div class="card hist-row rise" style="animation-delay:${.16+i*.04}s"><div class="grow"><b>${a.score}/${a.total}</b><span class="mut small"> · ${new Date(a.created_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})} ${new Date(a.created_at).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span></div><span class="pill ${pct>=80?'ok':pct>=50?'acc':'warn'}">${pct}%</span></div>`;
+    }).join('') : '<div class="empty">Aún no hay intentos. El primero empieza arriba.</div>'}`;
+}
+
+let trun = null;
+
+async function startTestRun(b, onlyFailed) {
+  h(shell(`<header class="top rise"><button class="icon-btn" data-back>${ic('back',18)}</button><div class="grow"><h1 class="small-h">${esc(b.bank)}</h1><div class="sub">Cargando preguntas...</div></div></header>`)); bindNav();
+  app.querySelector('[data-back]').onclick = () => openBank(b);
+  const { data } = await sb.from('test_questions').select('*').eq('bank', b.bank).order('ord');
+  let list = data || [];
+  if (!list.length) return openBank(b);
+  if (onlyFailed) {
+    const last = (cache.testAttempts.find(a=>a.bank===b.bank));
+    if (!last) return openBank(b);
+    const { data:ans } = await sb.from('test_answers').select('question_id').eq('attempt_id', last.id).eq('correct', false);
+    const ids = new Set((ans||[]).map(x=>x.question_id));
+    list = list.filter(q=>ids.has(q.id));
+    if (!list.length) return openBank(b);
+  }
+  trun = { bank:b, list, i:0, answers:[], locked:false };
+  renderRun();
+}
+
+function renderRun() {
+  const q = trun.list[trun.i];
+  const n = trun.list.length;
+  const num = trun.i + 1;
+  h(shell(`
+  <header class="top rise"><button class="icon-btn" data-back>${ic('back',18)}</button>
+    <div class="grow"><h1 class="small-h">${esc(trun.bank.bank)}</h1>
+    <div class="sub">Pregunta ${num} de ${n}</div></div>
+    <button class="btn ghost" id="run-end">Terminar y corregir</button></header>
+  <div class="bar rise" style="animation-delay:.02s;margin:6px 0 16px"><i style="width:${Math.round(100*(num-1)/n)}%"></i></div>
+  <div class="card rise" style="animation-delay:.04s">
+    <div class="qnum">${esc(trun.bank.bank)} · ${q.qid ? `<span class="mut small">${esc(q.qid)}</span>` : ''}</div>
+    <div class="qtext">${esc(q.question)}</div>
+    <div class="mt" id="opts">
+      ${q.options.map((o,j)=>`<button class="quiz-opt opt" data-opt="${j}"><span class="opt-letter">${'ABCD'[j]}</span><span>${esc(o)}</span></button>`).join('')}
+    </div>
+    <div id="expl"></div>
+  </div>`)); bindNav();
+  app.querySelector('[data-back]').onclick = () => openBank(trun.bank);
+  document.getElementById('run-end').onclick = () => {
+    if (!trun.answers.length) return openBank(trun.bank);
+    if (confirm(`¿Corregir ya con las ${trun.answers.length} respondidas?`)) finishRun();
+  };
+  app.querySelectorAll('#opts .quiz-opt').forEach(btn => btn.onclick = () => {
+    if (trun.locked) return;
+    trun.locked = true;
+    const chosen = +btn.dataset.opt;
+    const ok = chosen === q.correct;
+    trun.answers.push({ question_id:q.id, chosen, correct:ok });
+    app.querySelectorAll('#opts .quiz-opt').forEach((b,j)=>{
+      b.disabled = true;
+      if (j===q.correct) b.classList.add('right');
+      else if (b===btn) b.classList.add('wrong');
+    });
+    document.getElementById('expl').innerHTML =
+      `<div class="expl-box ${ok?'ok':'bad'}"><b>${ok?'¡Correcta!':'No es esa.'}</b> ${esc(q.explanation||'')}</div>
+       <button class="btn primary block" id="run-next">${trun.i+1<trun.list.length?'Siguiente':'Ver resultado'}</button>`;
+    document.getElementById('run-next').onclick = () => {
+      trun.i++; trun.locked = false;
+      if (trun.i < trun.list.length) renderRun(); else finishRun();
+    };
+    const main = app.querySelector('main');
+    if (main) main.scrollTop = main.scrollHeight;
+  });
+}
+
+async function finishRun() {
+  const total = trun.answers.length;
+  const score = trun.answers.filter(a=>a.correct).length;
+  h(shell(`<header class="top rise"><div class="grow"><h1 class="small-h">${esc(trun.bank.bank)}</h1><div class="sub">Guardando resultado...</div></div></header>`)); bindNav();
+  let att = null;
+  const { data:attData } = await sb.from('test_attempts').insert({ bank:trun.bank.bank, total, score }).select().single();
+  att = attData;
+  if (att) {
+    const rows = trun.answers.map(a=>({ attempt_id:att.id, question_id:a.question_id, chosen:a.chosen, correct:a.correct }));
+    if (rows.length) await sb.from('test_answers').insert(rows);
+    cache.testAttempts.unshift(att);
+  }
+  renderResult(score, total, !!att);
+}
+
+function renderResult(score, total, saved) {
+  const pct = total ? Math.round(100*score/total) : 0;
+  const byId = Object.fromEntries(trun.list.map(q=>[q.id,q]));
+  const fails = trun.answers.filter(a=>!a.correct);
+  h(shell(`
+  <header class="top rise"><div class="grow"><h1 class="small-h">${esc(trun.bank.bank)}</h1>
+  <div class="sub">Resultado del test</div></div></header>
+  <div class="card center rise" style="animation-delay:.04s">
+    <div style="font-size:38px;font-weight:800">${score}/${total}</div>
+    <div class="mt"><span class="pill ${pct>=80?'ok':pct>=50?'acc':'warn'}">${pct}%</span></div>
+    <div class="mut small mt">${saved ? 'Guardado en tu historial' : 'No se pudo guardar en el historial'}</div>
+  </div>
+  ${fails.length ? `<div class="sec rise" style="animation-delay:.08s"><h2>Falladas (${fails.length})</h2></div>` +
+    fails.map((a,i)=>{ const q = byId[a.question_id]; if(!q) return ''; return `
+    <div class="card fail-q rise" style="animation-delay:${.1+i*.03}s">
+      <div class="qtext small-q">${esc(q.question)}</div>
+      <div class="fail-line bad">Tu respuesta: ${esc(q.options[a.chosen])}</div>
+      <div class="fail-line good">Correcta: ${esc(q.options[q.correct])}</div>
+      ${q.explanation?`<div class="mut small mt">${esc(q.explanation)}</div>`:''}
+    </div>`;}).join('') : `<div class="card center rise" style="animation-delay:.08s"><b>¡Pleno!</b><div class="mut small mt">Ningún fallo en este test 🎉</div></div>`}
+  <div class="row mt">
+    ${fails.length ? `<button class="btn grow" id="res-failed">Repetir falladas</button>` : ''}
+    <button class="btn primary grow" id="res-back">Volver</button>
+  </div>`)); bindNav();
+  document.getElementById('res-back').onclick = () => openBank(trun.bank);
+  const rf = document.getElementById('res-failed');
+  if (rf) rf.onclick = () => startTestRun(trun.bank, true);
+}
+
+function openBank(b) {
+  h(shell(vTestBank(b))); bindNav();
+  app.querySelector('[data-back]').onclick = () => { tab='tests'; render(); };
+  document.getElementById('bt-start').onclick = () => startTestRun(b, false);
+  const bf = document.getElementById('bt-failed');
+  if (bf) bf.onclick = () => startTestRun(b, true);
+}
+
+/* ---------- Lógica ---------- */
+
+async function render() {
+  if (tab==='lesson') return;
+  let content = '';
+  if (tab==='hoy') content = vHoy();
+  else if (tab==='agenda') content = vAgenda();
+  else if (tab==='tareas') content = vTareas();
+  else if (tab==='apuntes') content = vApuntes();
+  else if (tab==='estudios') content = vEstudios();
+  else if (tab==='tests') content = vTests();
+  else if (tab==='idiomas') content = vIdiomas();
+  h(shell(content)); bindNav(); bindActions(); bindAgenda();
+  app.querySelector('main').scrollTop = 0;
+}
+
+function bindActions() {
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab=b.dataset.go; render(); });
+  const out = document.getElementById('btn-out');
+  if (out) out.onclick = async () => { await sb.auth.signOut(); };
+  app.querySelectorAll('[data-task]').forEach(b => b.onclick = async () => {
+    const t = cache.tasks.find(x=>x.id===b.dataset.task);
+    t.done=!t.done; render();
+    await sb.from('tasks').update({done:t.done}).eq('id',t.id);
+  });
+  app.querySelectorAll('[data-del-task]').forEach(b => b.onclick = async () => {
+    await sb.from('tasks').delete().eq('id',b.dataset.delTask);
+    cache.tasks = cache.tasks.filter(x=>x.id!==b.dataset.delTask); render();
+  });
+  app.querySelectorAll('[data-topic]').forEach(b => b.onclick = async () => {
+    const t = cache.topics.find(x=>x.id===b.dataset.topic);
+    t.done=!t.done; render();
+    await sb.from('topics').update({done:t.done}).eq('id',t.id);
+  });
+  app.querySelectorAll('#nt-chips .chip').forEach(c => c.onclick = () => {
+    app.querySelectorAll('#nt-chips .chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on');
+  });
+  const addBtn = document.getElementById('nt-add');
+  if (addBtn) addBtn.onclick = async () => {
+    const title = document.getElementById('nt-title').value.trim();
+    if (!title) return;
+    const area = (app.querySelector('#nt-chips .chip.on')||{}).dataset?.area || 'personal';
+    const { data } = await sb.from('tasks').insert({title,area}).select().single();
+    if (data) cache.tasks.unshift(data); render();
+  };
+  const ntInput = document.getElementById('nt-title');
+  if (ntInput) ntInput.onkeydown = e => { if(e.key==='Enter') addBtn.click(); };
+  const newNote = document.getElementById('note-new');
+  if (newNote) newNote.onclick = () => openNote(null);
+  app.querySelectorAll('[data-note]').forEach(b => b.onclick = () => openNote(cache.notes.find(x=>x.id===b.dataset.note)));
+  app.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => openLesson(cache.lessons.find(x=>x.id===b.dataset.lesson)));
+  app.querySelectorAll('[data-kana]').forEach(b => b.onclick = openKana);
+  app.querySelectorAll('[data-bank]').forEach(b => b.onclick = () => openBank(BANKS.find(x=>x.bank===b.dataset.bank)));
+}
+
+function openNote(n) {
+  const isNew = !n;
+  n = n || {id:null,title:'',body:'',tags:''};
+  h(shell(vApunte(n))); bindNav();
+  app.querySelector('[data-back]').onclick = render;
+  document.getElementById('ed-save').onclick = async () => {
+    const row = { title: document.getElementById('ed-title').value.trim(),
+                  tags: document.getElementById('ed-tags').value.trim(),
+                  body: document.getElementById('ed-body').value,
+                  updated_at: new Date().toISOString() };
+    if (isNew) { const {data} = await sb.from('notes').insert(row).select().single(); if(data) cache.notes.unshift(data); }
+    else { await sb.from('notes').update(row).eq('id',n.id); Object.assign(n,row);
+           cache.notes.sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)); }
+    tab='apuntes'; render();
+  };
+  const del = document.getElementById('ed-del');
+  if (del) del.onclick = async () => {
+    if (!confirm('¿Borrar este apunte?')) return;
+    await sb.from('notes').delete().eq('id',n.id);
+    cache.notes = cache.notes.filter(x=>x.id!==n.id); tab='apuntes'; render();
+  };
+}
+
+function openLesson(l) {
+  h(shell(vLesson(l))); bindNav();
+  app.querySelector('[data-back]').onclick = () => { tab='idiomas'; render(); };
+  const send = document.getElementById('quiz-send');
+  if (!send) return;
+  send.onclick = async () => {
+    const quiz = l.quiz||[]; let score = 0;
+    quiz.forEach((q,i)=>{
+      const card = app.querySelector(`[data-q="${i}"]`);
+      const sel = card.querySelector('.quiz-opt.picked');
+      card.querySelectorAll('.quiz-opt').forEach((b,j)=>{
+        if (j===q.a) b.classList.add('right');
+        else if (b.classList.contains('picked')) b.classList.add('wrong');
+        b.disabled = true;
+      });
+      if (sel && +sel.dataset.opt===q.a) score++;
+    });
+    send.disabled = true;
+    await sb.from('quiz_results').insert({lesson_id:l.id, score, total:quiz.length});
+    cache.results.push({lesson_id:l.id, score, total:quiz.length});
+    document.getElementById('quiz-out').innerHTML =
+      `<div class="card center mt"><div style="font-size:30px;font-weight:800">${score}/${quiz.length}</div><div class="mut small">${score===quiz.length?'¡Perfecto! 🎉':'Repasa los fallos arriba y mañana seguimos 💪'}</div></div>`;
+  };
+  app.querySelectorAll('.quiz-opt').forEach(b => b.onclick = () => {
+    b.parentElement.querySelectorAll('.quiz-opt').forEach(x=>x.classList.remove('picked'));
+    b.classList.add('picked');
+  });
+}
+
+function renderLogin(msg) {
+  h(`<main><div class="login-wrap">
+  <div class="logo-mark">${ic('home',30,1.6)}</div>
+  <h1>Mi Sala</h1>
+  <div class="sub">Tus tareas, apuntes, estudios e idiomas.<br>Solo para ti.</div>
+  <div class="login-card">
+    <label>Email</label><input id="li-email" type="email" autocomplete="email" placeholder="tu@gmail.com">
+    <label>Contraseña</label><input id="li-pass" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn primary block mt" id="li-in">Entrar</button>
+    ${msg?`<div class="notice">${esc(msg)}</div>`:''}
+  </div>
+  <div class="footnote">Acceso privado · Hecho por Helena para Samuel</div></div></main>`);
+  const doIn = async () => {
+    const email = document.getElementById('li-email').value.trim();
+    const password = document.getElementById('li-pass').value;
+    const btn = document.getElementById('li-in');
+    btn.disabled = true; btn.textContent = 'Entrando...';
+    const { error } = await sb.auth.signInWithPassword({email,password});
+    if (error) { btn.disabled = false; btn.textContent = 'Entrar'; renderLogin('No cuadra: revisa email y contraseña.'); }
+  };
+  document.getElementById('li-in').onclick = doIn;
+  document.getElementById('li-pass').onkeydown = e => { if(e.key==='Enter') doIn(); };
+  document.getElementById('li-email').onkeydown = e => { if(e.key==='Enter') document.getElementById('li-pass').focus(); };
+}
+
+async function boot() {
+  if (!CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) {
+    h(`<main><div class="login-wrap"><div class="logo-mark">${ic('home',30,1.6)}</div><h1>Mi Sala</h1>
+    <div class="notice">Helena está terminando el motor de la app. Vuelve en un ratito.</div></div></main>`);
+    return;
+  }
+  h(`<main><div class="login-wrap"><div class="logo-mark">${ic('home',30,1.6)}</div><h1>Mi Sala</h1><div class="sub center">Cargando...</div></div></main>`);
+  sb = createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange(async (_e, s) => {
+    session = s;
+    if (session) { await loadAll(); tab='hoy'; render(); }
+    else renderLogin();
+  });
+  const { data } = await sb.auth.getSession();
+  if (!data.session) renderLogin();
+}
+
+boot();
