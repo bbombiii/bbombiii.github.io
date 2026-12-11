@@ -151,6 +151,42 @@ window.SALA_CONFIG = {
   {
    "bank": "Servicios PAC 1 (RA2)",
    "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 2 (RA2)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 1 (RA3)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 2 (RA3)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 1 (RA4)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 2 (RA4)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 1 (RA5)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 1 (RA6)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 2 (RA6)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 1 (RA7)",
+   "subject": "PAC Ilerna"
   }
  ]
 };
