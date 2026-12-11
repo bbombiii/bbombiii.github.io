@@ -99,8 +99,61 @@ window.SALA_CONFIG = {
   {
    "bank": "SOR RA6",
    "subject": "SOR"
+  },
+  {
+   "bank": "SOR PAC 1 (RA1)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 2 (RA1)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 1 (RA2)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 1 (RA3)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 2 (RA3)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 2 (RA4)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 1 (RA5)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 2 (RA5)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 1 (RA6)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "SOR PAC 2 (RA6)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 1 (RA1)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 2 (RA1)",
+   "subject": "PAC Ilerna"
+  },
+  {
+   "bank": "Servicios PAC 1 (RA2)",
+   "subject": "PAC Ilerna"
   }
  ]
 };
 /* En Netlify la API pasa por el proxy del propio dominio. */
 if (/\.(netlify|vercel)\.app$/.test(location.hostname)) window.SALA_CONFIG.SUPABASE_URL = location.origin;
+
